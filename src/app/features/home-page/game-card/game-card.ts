@@ -1,11 +1,9 @@
 import { NgIcon } from '@ng-icons/core';
 import { RouterLink } from '@angular/router';
+import { input, signal, computed, Component } from '@angular/core';
 import { lucideHeart, lucideGauge, lucideUsers } from '@ng-icons/lucide';
-import { input, inject, signal, computed, Component } from '@angular/core';
 
 import { environment } from '@env/environment';
-
-import { ThemeStore } from '@core/services/theme-store';
 
 import type { GameRisk } from '@models/game-risk';
 import type { GameSummary } from '@models/game-summary';
@@ -24,18 +22,13 @@ const RISK_LABELS: Record<GameRisk, string> = {
   host: { class: 'flex' },
 })
 export class GameCard {
-  private readonly themeStore = inject(ThemeStore);
-
   readonly game = input.required<GameSummary>();
 
   protected readonly icons = { heart: lucideHeart, gauge: lucideGauge, users: lucideUsers };
 
   private readonly failedArt = signal<string | null>(null);
 
-  // ? Define if art must have light and dark mode, or only one version
-  protected readonly art = computed(
-    () => `${environment.gamesUrl}/${this.game().kind}/art-${this.themeStore.theme()}.svg`,
-  );
+  protected readonly art = computed(() => `${environment.gamesUrl}/${this.game().kind}/art.svg`);
 
   protected readonly showArt = computed(() => this.failedArt() !== this.art());
 
