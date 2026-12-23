@@ -4,7 +4,7 @@ import type { PlayerRange } from '@models/player-range';
 export interface GameSummary {
   kind: string;
   name: string;
-  description: string;
+  shortDescription: string;
   addedAt: string;
   risk: GameRisk;
   players: PlayerRange;
