@@ -94,7 +94,7 @@
     } @else if (latest.isLoading()) {
       <app-state-message>Cargando movimientos…</app-state-message>
     } @else {
-      <app-state-message retryable [icon]="icons.cloudOff" (retry)="reload()">
+      <app-state-message action="Reintentar" [icon]="icons.cloudOff" (acted)="reload()">
         No se pudieron cargar los movimientos.
       </app-state-message>
     }

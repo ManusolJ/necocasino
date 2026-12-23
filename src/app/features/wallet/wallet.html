@@ -52,10 +52,10 @@
   </app-state-message>
 } @else {
   <app-state-message
-    retryable
+    action="Reintentar"
     class="rounded-xl border border-line bg-surface"
     [icon]="icons.cloudOff"
-    (retry)="reload()"
+    (acted)="reload()"
   >
     No se pudo cargar tu cartera.
   </app-state-message>
