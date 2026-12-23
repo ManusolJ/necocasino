@@ -1,5 +1,5 @@
 import { NgIcon } from '@ng-icons/core';
-import { input, output, Component, booleanAttribute } from '@angular/core';
+import { input, output, Component } from '@angular/core';
 
 @Component({
   imports: [NgIcon],
@@ -10,7 +10,9 @@ import { input, output, Component, booleanAttribute } from '@angular/core';
 export class StateMessage {
   readonly icon = input<string>();
 
-  readonly retryable = input(false, { transform: booleanAttribute });
+  readonly heading = input<string>();
 
-  readonly retry = output();
+  readonly action = input<string>();
+
+  readonly acted = output();
 }
