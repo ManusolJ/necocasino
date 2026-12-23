@@ -1,5 +1,5 @@
-import type { GameSummary } from '@models/game-summary';
+import type { ListedGame } from '@models/listed-game';
 
 export interface GameList {
-  games: GameSummary[];
+  games: ListedGame[];
 }
