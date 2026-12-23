@@ -33,17 +33,25 @@
       </div>
       <button
         type="button"
-        class="group relative flex h-10 items-center gap-2 rounded-lg px-2 text-sm text-muted transition-colors duration-150 enabled:hover:bg-content/5 aria-pressed:font-medium aria-pressed:text-content"
-        [attr.aria-pressed]="game().liked"
+        class="group relative flex h-10 items-center gap-2 rounded-lg px-2 text-sm text-muted transition-colors duration-150 enabled:hover:bg-content/5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-pressed:font-medium aria-pressed:text-content"
+        [attr.aria-pressed]="like().liked"
+        [attr.aria-busy]="sending()"
+        [attr.aria-disabled]="sending() || null"
+        (click)="toggleLike()"
       >
         <ng-icon
           [svg]="icons.heart"
           size="20"
           class="group-aria-pressed:text-accent group-aria-pressed:*:fill-current"
         />
-        <span class="sr-only">Me gusta</span>
-        <span class="tabular-nums">{{ game().likeCount }}</span>
+        <span class="sr-only">Me gusta {{ game().name }}</span>
+        <span class="tabular-nums">{{ like().likeCount | chips }}</span>
       </button>
     </div>
+    @if (likeFailed()) {
+      <p role="alert" class="text-sm text-danger">
+        No se pudo guardar el cambio. Vuelve a intentarlo.
+      </p>
+    }
   </div>
 </article>
