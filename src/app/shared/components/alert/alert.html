@@ -1,4 +1,14 @@
-<p role="alert" class="flex gap-2 rounded-lg border border-danger px-3 py-2 text-sm">
-  <ng-icon [svg]="icons.info" size="20" class="shrink-0 text-danger" />
+@let isError = tone() === 'error';
+<p
+  class="flex gap-2 rounded-lg border px-3 py-2 text-sm"
+  [class]="isError ? 'border-danger' : 'border-muted'"
+  [attr.role]="isError ? 'alert' : null"
+>
+  <ng-icon
+    [svg]="icons.info"
+    size="20"
+    class="shrink-0"
+    [class]="isError ? 'text-danger' : 'text-muted'"
+  />
   <span><ng-content /></span>
 </p>
