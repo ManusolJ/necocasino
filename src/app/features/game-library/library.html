@@ -1,1 +1,139 @@
-<p>library works!</p>
+@let filter = query();
+@let list = shown();
+<div class="flex flex-col gap-1">
+  <h1 #title tabindex="-1" class="text-2xl font-semibold tracking-wide">Biblioteca</h1>
+  <p class="min-h-5 text-sm text-muted tabular-nums" aria-live="polite">
+    @if (failed()) {
+      <span class="sr-only">No se pudieron cargar los juegos.</span>
+    } @else if (list) {
+      {{ list.length }} {{ list.length | plural: 'juego' : 'juegos' }}
+    }
+  </p>
+</div>
+<div role="search" aria-label="Juegos" class="flex flex-col gap-3">
+  <div class="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center">
+    <label class="relative flex items-center lg:w-80">
+      <span class="sr-only">Buscar un juego</span>
+      <ng-icon
+        [svg]="icons.search"
+        size="20"
+        class="pointer-events-none absolute left-4 text-muted"
+      />
+      <input
+        #searchBox
+        type="search"
+        placeholder="Buscar un juego"
+        maxlength="50"
+        class="h-10 w-full rounded-lg border border-muted bg-bg pr-4 pl-11 placeholder:text-muted"
+        [value]="searchText()"
+        (input)="search(searchBox.value)"
+      />
+    </label>
+    <app-pill-group
+      label="Modo"
+      class="lg:mr-auto"
+      [options]="modes"
+      [value]="filter.mode"
+      (picked)="change({ mode: $event })"
+    />
+    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-4 lg:gap-x-4">
+      <button
+        type="button"
+        role="switch"
+        class="group flex h-10 items-center gap-3 whitespace-nowrap"
+        [attr.aria-checked]="filter.favorites"
+        (click)="change({ favorites: !filter.favorites })"
+      >
+        <span
+          class="flex h-6 w-11 items-center rounded-full border border-muted p-0.5 transition-colors duration-150 group-aria-checked:justify-end group-aria-checked:border-accent group-aria-checked:bg-accent"
+        >
+          <span class="size-4.5 rounded-full bg-muted group-aria-checked:bg-bg"></span>
+        </span>
+        Solo favoritos
+      </button>
+      <label class="relative flex h-10 items-center rounded-lg border border-muted bg-bg pl-4">
+        <span class="sr-only lg:not-sr-only">Orden:</span>
+        <select
+          #sortBox
+          class="h-full appearance-none rounded-lg bg-transparent pr-11 lg:pl-1"
+          (change)="sortBy(sortBox.selectedIndex)"
+        >
+          @for (sort of sorts; track sort.value) {
+            <option [value]="sort.value" [selected]="sort.value === (filter.sort ?? 'name')">
+              {{ sort.name }}
+            </option>
+          }
+        </select>
+        <ng-icon
+          [svg]="icons.chevronDown"
+          size="20"
+          class="pointer-events-none absolute right-4 text-muted"
+        />
+      </label>
+    </div>
+  </div>
+  @if (filter.mode === 'multi') {
+    <div class="flex items-center gap-2">
+      <span class="text-sm font-medium text-muted" aria-hidden="true">Jugadores</span>
+      <app-pill-group
+        label="Jugadores"
+        [options]="playerCounts"
+        [value]="filter.players"
+        (picked)="change({ players: $event === filter.players ? undefined : $event })"
+      />
+    </div>
+  }
+</div>
+<section aria-labelledby="results" [attr.aria-busy]="games.isLoading()">
+  <h2 id="results" class="sr-only">Resultados</h2>
+  @if (failed()) {
+    <app-state-message
+      action="Reintentar"
+      class="rounded-xl border border-line bg-surface"
+      [icon]="icons.cloudOff"
+      (acted)="games.reload()"
+    >
+      No se pudieron cargar los juegos.
+    </app-state-message>
+  } @else if (!list || (list.length === 0 && games.isLoading())) {
+    <app-state-message class="rounded-xl border border-line bg-surface">
+      Cargando juegos…
+    </app-state-message>
+  } @else if (list.length > 0) {
+    <div class="grid gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
+      @for (game of list; track game.kind) {
+        <app-game-card [game]="game" />
+      }
+    </div>
+  } @else if (onlyMultiplayer()) {
+    <app-state-message
+      heading="Aún no hay juegos multijugador"
+      action="Quitar filtros"
+      class="rounded-xl border border-line bg-surface"
+      [icon]="icons.users"
+      (acted)="clear()"
+    >
+      Llegarán pronto. Mientras tanto, prueba los de un jugador.
+    </app-state-message>
+  } @else if (onlyFavorites()) {
+    <app-state-message
+      heading="Todavía no tienes favoritos"
+      action="Quitar filtros"
+      class="rounded-xl border border-line bg-surface"
+      [icon]="icons.heart"
+      (acted)="clear()"
+    >
+      Toca el corazón de un juego para guardarlo aquí.
+    </app-state-message>
+  } @else {
+    <app-state-message
+      heading="Ningún juego coincide"
+      action="Quitar filtros"
+      class="rounded-xl border border-line bg-surface"
+      [icon]="icons.search"
+      (acted)="clear()"
+    >
+      Prueba con otra búsqueda o quita algún filtro.
+    </app-state-message>
+  }
+</section>
