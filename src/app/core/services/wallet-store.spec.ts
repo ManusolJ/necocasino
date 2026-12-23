@@ -29,12 +29,16 @@ describe('WalletStore', () => {
     sessionStore = TestBed.inject(SessionStore);
   });
 
-  async function logIn(chips: number): Promise<void> {
-    sessionStore.load().subscribe();
-    http.expectOne(ME_URL).flush({ user: {}, guild: {} });
+  async function readWallet(chips: number): Promise<void> {
     TestBed.tick();
     http.expectOne(WALLET_URL).flush({ chips });
     await vi.waitFor(() => expect(walletStore.chips()).toBe(chips));
+  }
+
+  async function logIn(chips: number): Promise<void> {
+    sessionStore.load().subscribe();
+    http.expectOne(ME_URL).flush({ user: {}, guild: {} });
+    await readWallet(chips);
   }
 
   it('should never show a player the balance of the one before', async () => {
@@ -45,5 +49,37 @@ describe('WalletStore', () => {
     expect(walletStore.chips()).toBeNull();
 
     await logIn(70);
+  });
+
+  it('should find out who the player is first when the session never loaded', () => {
+    walletStore.reload();
+    http.expectOne(ME_URL).flush({ user: {}, guild: {} });
+    TestBed.tick();
+
+    http.expectOne(WALLET_URL);
+  });
+
+  it('should keep the last balance when reading it again fails', async () => {
+    await logIn(5000);
+
+    walletStore.reload();
+    TestBed.tick();
+    http.expectOne(WALLET_URL).error(new ProgressEvent('error'));
+    await vi.waitFor(() => expect(walletStore.loading()).toBe(false));
+
+    expect(walletStore.chips()).toBe(5000);
+  });
+
+  it('should not settle for a read that started before the change', async () => {
+    await logIn(5000);
+
+    walletStore.reload();
+    TestBed.tick();
+    const old = http.expectOne(WALLET_URL);
+    walletStore.reload();
+    TestBed.tick();
+
+    expect(old.cancelled).toBe(true);
+    await readWallet(4000);
   });
 });
