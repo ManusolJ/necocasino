@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "necocasino",
+  "compatibility_date": "2026-10-05",
+
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "casino.necobotultimus.org", "custom_domain": true }],
+
+  "assets": {
+    "directory": "dist/casino/browser/",
+    "not_found_handling": "single-page-application",
+  },
+}
