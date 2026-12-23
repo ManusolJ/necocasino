@@ -1,5 +1,4 @@
 import { NgIcon } from '@ng-icons/core';
-import { RouterLink } from '@angular/router';
 import { lucideHeart, lucideGauge, lucideUsers } from '@ng-icons/lucide';
 import { input, inject, signal, computed, Component, linkedSignal } from '@angular/core';
 
@@ -20,7 +19,7 @@ const RISK_LABELS: Record<GameRisk, string> = {
 };
 
 @Component({
-  imports: [NgIcon, ChipsPipe, RouterLink],
+  imports: [NgIcon, ChipsPipe],
   selector: 'app-game-card',
   templateUrl: './game-card.html',
   host: { class: 'flex' },

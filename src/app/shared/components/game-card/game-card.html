@@ -13,10 +13,13 @@
       />
     }
     <h3 class="col-start-1 row-start-1 self-end bg-bg px-4 py-2 text-lg font-semibold">
-      <a [routerLink]="['/games', game().kind]" class="after:absolute after:inset-0">
-        {{ game().name }}
-      </a>
+      {{ game().name }}
     </h3>
+    <p
+      class="col-start-1 row-start-1 m-3 self-start justify-self-end rounded-full bg-bg px-3 py-1 text-sm font-medium"
+    >
+      Próximamente
+    </p>
   </div>
   <div class="flex flex-1 flex-col gap-3 p-4">
     <p class="text-sm text-muted">{{ game().shortDescription }}</p>

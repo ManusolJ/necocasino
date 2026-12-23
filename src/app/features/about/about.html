@@ -1,1 +1,37 @@
-<p>about works!</p>
+<div class="flex flex-col gap-1">
+  <h1 class="text-2xl font-semibold tracking-wide">Acerca de</h1>
+  <p class="text-muted">
+    Necocasino es el casino de Necobot, el bot de Discord: cambias tus puntos por fichas y juegas
+    con ellas.
+  </p>
+</div>
+<div class="grid gap-6 lg:grid-cols-2 lg:gap-8">
+  <section class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 md:p-6">
+    <h2 class="text-lg font-semibold">Las fichas</h2>
+    <p>No tienen valor real: ni se compran con dinero ni se cambian por dinero.</p>
+    <p>
+      Se consiguen con los puntos que ganas en el bot. Puedes volver a cambiarlas a puntos, pero
+      recibirás menos de los que pagaste y hay un límite al día.
+    </p>
+    <a
+      routerLink="/wallet"
+      class="mt-auto flex h-10 items-center gap-1 self-start text-sm font-medium text-accent hover:underline"
+    >
+      Ver los cambios en Cartera
+      <ng-icon [svg]="icons.arrowRight" size="16" />
+    </a>
+  </section>
+  <section class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 md:p-6">
+    <h2 class="text-lg font-semibold">Tus datos</h2>
+    <p>
+      Al entrar con Discord guardamos tu identificador, tu nombre y tu avatar. No vemos tu correo,
+      tus mensajes ni tu contraseña.
+    </p>
+    <p>También guardamos tus fichas, tus movimientos y los juegos que te gustan.</p>
+    <p>
+      La única cookie que usamos mantiene tu sesión abierta. El tema que elijas se queda en este
+      navegador.
+    </p>
+  </section>
+</div>
+<p class="text-sm text-muted">Necocasino no está afiliado a Discord.</p>

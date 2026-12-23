@@ -163,6 +163,7 @@ export class Library {
   protected change(changes: Partial<GameQuery>, replaceUrl = false): void {
     void this.router.navigate([], {
       replaceUrl,
+      scroll: 'manual',
       relativeTo: this.route,
       queryParams: gameQueryParams({ ...this.query(), ...changes }),
     });
