@@ -1,0 +1,102 @@
+<section
+  aria-labelledby="history"
+  class="flex w-full min-w-0 flex-col gap-2 rounded-xl border border-line bg-surface p-4 md:p-6"
+>
+  <h2 id="history" class="text-lg font-semibold">Movimientos</h2>
+  <div role="tablist" aria-labelledby="history" class="flex border-b border-line">
+    @for (tab of tabs; track tab.group) {
+      @let active = tab.group === group();
+      <button
+        #tabButton
+        type="button"
+        role="tab"
+        aria-controls="history-panel"
+        class="-mb-px h-10 border-b-2 px-4 text-sm font-medium transition-colors duration-150"
+        [id]="'history-' + tab.group"
+        [attr.aria-selected]="active"
+        [tabIndex]="active ? 0 : -1"
+        [class]="active ? 'border-accent' : 'border-transparent text-muted'"
+        (click)="group.set(tab.group)"
+        (keydown.arrowRight)="moveTab($event, 1)"
+        (keydown.arrowLeft)="moveTab($event, -1)"
+      >
+        {{ tab.name }}
+      </button>
+    }
+  </div>
+  <div
+    id="history-panel"
+    role="tabpanel"
+    [attr.aria-labelledby]="'history-' + group()"
+    [attr.aria-busy]="latest.isLoading()"
+  >
+    @if (latest.hasValue()) {
+      <ul class="divide-y divide-line">
+        @for (entry of entries(); track entry.id) {
+          <li #row tabindex="-1" class="flex items-center gap-3 py-3">
+            <span
+              class="flex size-10 shrink-0 items-center justify-center rounded-full bg-content/5"
+            >
+              @switch (entry.kind) {
+                @case ('buy') {
+                  <ng-icon [svg]="icons.buy" size="20" />
+                }
+                @case ('cash_out') {
+                  <ng-icon [svg]="icons.cashOut" size="20" />
+                }
+                @default {
+                  <app-coin />
+                }
+              }
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate">{{ title(entry) }}</p>
+              <p class="truncate text-sm text-muted">{{ detail(entry) }}</p>
+            </div>
+            <div class="text-right text-sm tabular-nums">
+              <p
+                class="font-medium"
+                [class]="entry.chipsDelta < 0 ? 'text-danger' : 'text-success'"
+              >
+                {{ entry.chipsDelta | delta }}
+                <span class="sr-only">{{ entry.chipsDelta | plural: 'ficha' : 'fichas' }}</span>
+              </p>
+              @if (entry.pointsDelta !== 0) {
+                <p class="text-muted">
+                  {{ entry.pointsDelta | delta }}
+                  {{ entry.pointsDelta | plural: 'punto' : 'puntos' }}
+                </p>
+              }
+            </div>
+          </li>
+        } @empty {
+          <li>
+            <app-state-message [icon]="icons.inbox">Todavía no hay movimientos.</app-state-message>
+          </li>
+        }
+      </ul>
+      @if (loadMoreFailed()) {
+        <app-alert>No se pudieron cargar más movimientos. Vuelve a intentarlo.</app-alert>
+      }
+      @if (nextBefore(); as before) {
+        <div class="flex justify-center pt-2">
+          <button
+            type="button"
+            class="inline-flex h-10 items-center justify-center rounded-lg px-4 font-medium transition-colors duration-150 enabled:hover:bg-content/5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            [attr.aria-disabled]="loadingMore() || null"
+            [attr.aria-busy]="loadingMore()"
+            (click)="loadMore(before)"
+          >
+            {{ loadingMore() ? 'Cargando…' : 'Cargar más' }}
+          </button>
+        </div>
+      }
+    } @else if (latest.isLoading()) {
+      <app-state-message>Cargando movimientos…</app-state-message>
+    } @else {
+      <app-state-message retryable [icon]="icons.cloudOff" (retry)="reload()">
+        No se pudieron cargar los movimientos.
+      </app-state-message>
+    }
+  </div>
+</section>

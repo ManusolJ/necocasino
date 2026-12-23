@@ -1,0 +1,70 @@
+@let id = 'exchange-' + kind();
+<form
+  class="flex w-full flex-col gap-3 rounded-xl border border-line bg-surface p-4 md:p-6"
+  [formRoot]="form"
+  [attr.aria-labelledby]="id"
+>
+  <h2 [id]="id" class="text-lg font-semibold">
+    {{ buying() ? 'Comprar fichas' : 'Cambiar a puntos' }}
+  </h2>
+  <p class="text-sm text-muted">
+    @if (buying()) {
+      1 punto = {{ chipsPerPoint() | chips }} fichas
+    } @else {
+      {{ chipsPerPoint() | chips }} fichas = 1 punto
+    }
+  </p>
+  <div class="flex items-end gap-2">
+    <label class="flex min-w-0 flex-1 flex-col gap-1">
+      <span class="text-sm font-medium">Puntos</span>
+      <input
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        class="h-10 w-full rounded-lg border border-muted bg-bg px-4 tabular-nums disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger"
+        [formField]="form.points"
+        [attr.aria-invalid]="problem() ? true : null"
+        [attr.aria-describedby]="id + '-hint'"
+      />
+    </label>
+    @if (!buying()) {
+      <button
+        type="button"
+        class="inline-flex h-10 items-center justify-center rounded-lg px-4 font-medium transition-colors duration-150 enabled:hover:bg-content/5 disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="form().disabled() || cashOut().maxPoints === 0"
+        (click)="fillMaximum()"
+      >
+        Máximo
+      </button>
+    }
+  </div>
+  <p class="text-sm tabular-nums" [class]="hintTone()" [id]="id + '-hint'" aria-live="polite">
+    @if (problem(); as message) {
+      {{ message }}
+    } @else if (receipt(); as message) {
+      {{ message }}
+    } @else if (buying()) {
+      Recibirás {{ chips() | chips }} fichas.
+    } @else {
+      @let remaining = cashOut().remainingPoints;
+      Cuesta {{ chips() | chips }} fichas. Hoy puedes cambiar {{ remaining | chips }}
+      {{ remaining | plural: 'punto' : 'puntos' }} más.
+    }
+  </p>
+  @if (failure(); as message) {
+    <app-alert>{{ message }}</app-alert>
+  }
+  <button
+    type="submit"
+    class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-medium text-bg active:translate-y-px enabled:hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 lg:self-start"
+    [disabled]="form().disabled()"
+    [attr.aria-busy]="sending()"
+    [attr.aria-disabled]="sending() || null"
+  >
+    @if (buying()) {
+      {{ sending() ? 'Comprando…' : 'Comprar' }}
+    } @else {
+      {{ sending() ? 'Cambiando…' : 'Cambiar' }}
+    }
+  </button>
+</form>
