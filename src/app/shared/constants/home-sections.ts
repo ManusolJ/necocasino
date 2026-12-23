@@ -19,7 +19,7 @@ export const HOME_PAGE_SECTIONS: readonly HomeSection[] = [
     id: 'newest',
     name: 'Novedades',
     icon: lucideSparkles,
-    cta: 'Ver juegos añadidos recientemente',
+    cta: 'Ver los juegos más nuevos',
     query: {
       sort: 'newest',
       limit: SECTION_LIMIT,
@@ -29,7 +29,7 @@ export const HOME_PAGE_SECTIONS: readonly HomeSection[] = [
     id: 'popular',
     name: 'Más populares',
     icon: lucideHeart,
-    cta: 'Ver juegos más populares',
+    cta: 'Ver los juegos más populares',
     query: {
       sort: 'liked',
       limit: SECTION_LIMIT,

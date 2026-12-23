@@ -46,7 +46,7 @@ export class GameCard {
       return `${min} ${min === 1 ? 'jugador' : 'jugadores'}`;
     }
 
-    return `${min}–${max} jugadores`;
+    return `${min}-${max} jugadores`;
   });
 
   private readonly likeState = computed(() => this.likeStore.state(this.game().kind));

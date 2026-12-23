@@ -79,7 +79,7 @@ describe('History', () => {
 
   it('should name each round after its game', () => {
     expect(page.querySelector('li')?.textContent).toContain('Cara o cruz');
-    expect(page.querySelector('li')?.textContent).toContain('Premio · ');
+    expect(page.querySelector('li')?.textContent).toContain('Premio - ');
   });
 
   it('should add older movements until there are no more', async () => {

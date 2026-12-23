@@ -161,7 +161,7 @@ export class ExchangeCard {
       return null;
     }
 
-    return `No sabemos si se completó el cambio de ${this.countPoints(attempt.points)}. Repítelo con la misma cantidad: no se te cobrará dos veces.`;
+    return `No sabemos si se completó el cambio de ${this.countPoints(attempt.points)}. Repítelo con la misma cantidad y no se te cobrará dos veces.`;
   }
 
   private problemWith(points: number | null): string | null {

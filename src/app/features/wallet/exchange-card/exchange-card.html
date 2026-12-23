@@ -62,9 +62,9 @@
     [attr.aria-disabled]="sending() || null"
   >
     @if (buying()) {
-      {{ sending() ? 'Comprando…' : 'Comprar' }}
+      {{ sending() ? 'Comprando...' : 'Comprar' }}
     } @else {
-      {{ sending() ? 'Cambiando…' : 'Cambiar' }}
+      {{ sending() ? 'Cambiando...' : 'Cambiar' }}
     }
   </button>
 </form>

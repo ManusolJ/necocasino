@@ -87,12 +87,12 @@
             [attr.aria-busy]="loadingMore()"
             (click)="loadMore(before)"
           >
-            {{ loadingMore() ? 'Cargando…' : 'Cargar más' }}
+            {{ loadingMore() ? 'Cargando...' : 'Cargar más' }}
           </button>
         </div>
       }
     } @else if (latest.isLoading()) {
-      <app-state-message>Cargando movimientos…</app-state-message>
+      <app-state-message>Cargando movimientos...</app-state-message>
     } @else {
       <app-state-message action="Reintentar" [icon]="icons.cloudOff" (acted)="reload()">
         No se pudieron cargar los movimientos.

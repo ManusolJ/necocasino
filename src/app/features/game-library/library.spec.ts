@@ -192,7 +192,7 @@ describe('Library', () => {
     click('Todos');
     await asked('');
 
-    expect(page.textContent).toContain('Cargando juegos…');
+    expect(page.textContent).toContain('Cargando juegos...');
   });
 
   it('should offer to try again when the games cannot be read', async () => {
@@ -207,7 +207,7 @@ describe('Library', () => {
 
     click('Reintentar');
     harness.detectChanges();
-    expect(page.textContent).toContain('Cargando juegos…');
+    expect(page.textContent).toContain('Cargando juegos...');
 
     await answer('', 'Dados');
     expect(names()).toEqual(['Dados']);

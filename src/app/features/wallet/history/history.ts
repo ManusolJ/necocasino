@@ -199,6 +199,6 @@ export class History {
     const label = ROUND_LABELS[entry.kind];
     const moment = formatMoment(entry.createdAt, new Date());
 
-    return label ? `${label} · ${moment}` : moment;
+    return label ? `${label} - ${moment}` : moment;
   }
 }

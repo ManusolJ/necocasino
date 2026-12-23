@@ -121,7 +121,7 @@ describe('ExchangeCard', () => {
     await submit();
     fixture.destroy();
     await render('buy');
-    expect(page.querySelector('[type=submit]')?.textContent).toContain('Comprando…');
+    expect(page.querySelector('[type=submit]')?.textContent).toContain('Comprando...');
 
     await answer((request) =>
       request.flush({ wallet: WALLET, entry: { chipsDelta: 1000, pointsDelta: -10 } }),
