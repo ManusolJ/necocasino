@@ -9,10 +9,12 @@ import type { HomeSection } from '@models/home-section';
 
 import { gameQueryParams } from '@utils/game-query-params';
 
+import { StateMessage } from '@shared/components/state-message/state-message';
+
 import { GameCard } from '../game-card/game-card';
 
 @Component({
-  imports: [NgIcon, GameCard, RouterLink],
+  imports: [NgIcon, GameCard, RouterLink, StateMessage],
   selector: 'app-card-list',
   templateUrl: './card-list.html',
 })

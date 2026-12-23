@@ -22,12 +22,9 @@
   @if (games.hasValue()) {
     @let list = games.value().games;
     @if (list.length === 0) {
-      <div
-        class="flex flex-col items-center gap-3 rounded-xl border border-line bg-surface px-6 py-12 text-center"
-      >
-        <ng-icon [svg]="icons.inbox" size="32" class="text-muted" />
-        <p class="text-sm text-muted">Esta lista está vacía.</p>
-      </div>
+      <app-state-message class="rounded-xl border border-line bg-surface" [icon]="icons.inbox">
+        Esta lista está vacía.
+      </app-state-message>
     } @else {
       <div
         class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-2 md:gap-8 md:overflow-visible md:px-0 lg:grid-cols-3"
@@ -38,24 +35,17 @@
       </div>
     }
   } @else if (games.isLoading()) {
-    <div
-      class="flex flex-col items-center gap-3 rounded-xl border border-line bg-surface px-6 py-12 text-center"
-    >
-      <p class="text-sm text-muted">Cargando juegos…</p>
-    </div>
+    <app-state-message class="rounded-xl border border-line bg-surface">
+      Cargando juegos…
+    </app-state-message>
   } @else {
-    <div
-      class="flex flex-col items-center gap-3 rounded-xl border border-line bg-surface px-6 py-12 text-center"
+    <app-state-message
+      retryable
+      class="rounded-xl border border-line bg-surface"
+      [icon]="icons.cloudOff"
+      (retry)="games.reload()"
     >
-      <ng-icon [svg]="icons.cloudOff" size="32" class="text-muted" />
-      <p class="text-sm text-muted">No se pudo cargar la lista.</p>
-      <button
-        type="button"
-        class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 font-medium enabled:hover:bg-content/5 disabled:cursor-not-allowed disabled:opacity-50"
-        (click)="games.reload()"
-      >
-        Reintentar
-      </button>
-    </div>
+      No se pudo cargar la lista.
+    </app-state-message>
   }
 </section>
