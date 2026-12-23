@@ -14,10 +14,14 @@ export class WalletStore {
 
   private readonly version = signal(0);
 
+  private readonly paused = signal(false);
+
   private readonly resource = httpResource<Wallet>(() => {
     this.version();
 
-    return this.sessionStore.me() ? `${environment.apiUrl}/api/wallet` : undefined;
+    return this.sessionStore.me() && !this.paused()
+      ? `${environment.apiUrl}/api/wallet`
+      : undefined;
   });
 
   private readonly lastKnown = linkedSignal<
@@ -40,6 +44,18 @@ export class WalletStore {
 
   show(wallet: Wallet): void {
     this.lastKnown.set(wallet);
+  }
+
+  showChips(chips: number): void {
+    this.lastKnown.update((wallet) => wallet && { ...wallet, chips });
+  }
+
+  pause(): void {
+    this.paused.set(true);
+  }
+
+  resume(): void {
+    this.paused.set(false);
   }
 
   reload(): void {

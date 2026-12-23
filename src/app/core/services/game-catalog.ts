@@ -7,7 +7,9 @@ import { environment } from '@env/environment';
 
 import type { GameList } from '@models/game-list';
 import type { GameQuery } from '@models/game-query';
+import type { GameDetail } from '@models/game-detail';
 import type { GameSummary } from '@models/game-summary';
+import type { PlayerManifest } from '@models/player-manifest';
 
 import { gameQueryParams } from '@utils/game-query-params';
 
@@ -29,6 +31,18 @@ export class GameCatalog {
           return { games: games.map((game) => ({ ...game, requestedAt })) };
         },
       },
+    );
+  }
+
+  detail(kind: () => string): HttpResourceRef<GameDetail | undefined> {
+    return httpResource<GameDetail>(
+      () => `${environment.apiUrl}/api/games/${encodeURIComponent(kind())}`,
+    );
+  }
+
+  player(): HttpResourceRef<PlayerManifest | undefined> {
+    return httpResource<PlayerManifest>(() =>
+      environment.playerUrl ? undefined : `${environment.gamesUrl}/player/current.json`,
     );
   }
 }

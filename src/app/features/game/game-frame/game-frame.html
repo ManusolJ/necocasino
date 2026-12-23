@@ -1,0 +1,42 @@
+@switch (status()) {
+  @case ('failed') {
+    <app-state-message
+      action="Reintentar"
+      class="flex-1 justify-center"
+      [icon]="icons.cloudOff"
+      (acted)="retry()"
+    >
+      No se pudo cargar el juego.
+    </app-state-message>
+  }
+  @case ('unavailable') {
+    <app-state-message class="flex-1 justify-center" [icon]="icons.cloudOff">
+      Este juego no está disponible ahora mismo.
+    </app-state-message>
+  }
+  @default {
+    @if (src(); as src) {
+      <iframe
+        #frame
+        sandbox="allow-scripts allow-same-origin"
+        class="min-h-0 w-full flex-1"
+        [src]="src"
+        [title]="game().name"
+        [attr.aria-busy]="status() === 'loading'"
+      ></iframe>
+    }
+  }
+}
+@if (problem(); as problem) {
+  <div class="absolute inset-x-3 top-3 rounded-lg bg-surface">
+    <app-alert>{{ problem }}</app-alert>
+  </div>
+}
+<p class="sr-only" aria-live="polite">{{ result() }}</p>
+<p class="sr-only" aria-live="polite">
+  @if (status() === 'failed') {
+    No se pudo cargar el juego.
+  } @else if (status() === 'unavailable') {
+    Este juego no está disponible ahora mismo.
+  }
+</p>

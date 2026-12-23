@@ -1,4 +1,5 @@
 import { NgIcon } from '@ng-icons/core';
+import { RouterLink } from '@angular/router';
 import { lucideHeart, lucideGauge, lucideUsers } from '@ng-icons/lucide';
 import { input, inject, signal, computed, Component, linkedSignal } from '@angular/core';
 
@@ -6,20 +7,16 @@ import { environment } from '@env/environment';
 
 import { LikeStore } from '@core/services/like-store';
 
-import type { GameRisk } from '@models/game-risk';
 import type { ListedGame } from '@models/listed-game';
+
+import { RISK_LABELS } from '@constants/risk-labels';
+
+import { describePlayers } from '@utils/describe-players';
 
 import { ChipsPipe } from '@shared/pipes/chips-pipe';
 
-const RISK_LABELS: Record<GameRisk, string> = {
-  low: 'Riesgo bajo',
-  high: 'Riesgo alto',
-  medium: 'Riesgo medio',
-  variable: 'Riesgo variable',
-};
-
 @Component({
-  imports: [NgIcon, ChipsPipe],
+  imports: [NgIcon, ChipsPipe, RouterLink],
   selector: 'app-game-card',
   templateUrl: './game-card.html',
   host: { class: 'flex' },
@@ -39,15 +36,7 @@ export class GameCard {
 
   protected readonly risk = computed(() => RISK_LABELS[this.game().risk]);
 
-  protected readonly players = computed(() => {
-    const { min, max } = this.game().players;
-
-    if (min === max) {
-      return `${min} ${min === 1 ? 'jugador' : 'jugadores'}`;
-    }
-
-    return `${min}-${max} jugadores`;
-  });
+  protected readonly players = computed(() => describePlayers(this.game().players));
 
   private readonly likeState = computed(() => this.likeStore.state(this.game().kind));
 

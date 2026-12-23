@@ -1,0 +1,74 @@
+@if (game.hasValue()) {
+  @let detail = game.value();
+  <section
+    aria-labelledby="game-name"
+    class="-mx-4 -mt-6 flex flex-col border-b border-line bg-surface md:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-xl lg:border lg:p-3"
+  >
+    <app-game-frame
+      class="h-125 overflow-hidden md:h-160 lg:aspect-video lg:h-auto lg:min-h-125 lg:rounded-lg"
+      [game]="detail"
+    />
+    <div class="flex items-center gap-2 px-4 py-3 md:px-6 lg:px-1 lg:pb-0">
+      <div class="mr-auto min-w-0">
+        <h1 id="game-name" class="text-2xl font-semibold tracking-wide">{{ detail.name }}</h1>
+        <p class="text-sm text-muted">{{ facts() }}</p>
+      </div>
+      <a
+        routerLink="/library"
+        class="hidden h-10 items-center rounded-lg px-4 font-medium transition-colors duration-150 hover:bg-content/5 lg:flex"
+      >
+        Volver a la biblioteca
+      </a>
+      @if (canFillScreen) {
+        <button
+          type="button"
+          class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-medium text-bg active:translate-y-px enabled:hover:bg-accent/90"
+          (click)="fillScreen()"
+        >
+          <ng-icon [svg]="icons.maximize" size="20" />
+          Pantalla completa
+        </button>
+      }
+    </div>
+  </section>
+  <section
+    aria-labelledby="how-to-play"
+    class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 md:p-6"
+  >
+    <h2 id="how-to-play" class="text-lg font-semibold">Cómo se juega</h2>
+    <p>{{ detail.description }}</p>
+    <p class="flex flex-wrap items-center gap-2 text-sm">
+      <span class="text-muted">Entrada</span>
+      <app-coin />
+      <span class="font-medium tabular-nums">
+        {{ detail.minEntryChips | chips }} - {{ detail.maxEntryChips | chips }} fichas
+      </span>
+    </p>
+  </section>
+} @else {
+  <h1 class="sr-only">Juego</h1>
+  @if (unknown()) {
+    <app-state-message
+      heading="Este juego no existe"
+      action="Ir a la biblioteca"
+      class="rounded-xl border border-line bg-surface"
+      [icon]="icons.searchX"
+      (acted)="goToLibrary()"
+    >
+      Puede que el enlace esté mal o que ya no lo tengamos.
+    </app-state-message>
+  } @else if (game.isLoading()) {
+    <app-state-message class="rounded-xl border border-line bg-surface">
+      Cargando el juego...
+    </app-state-message>
+  } @else {
+    <app-state-message
+      action="Reintentar"
+      class="rounded-xl border border-line bg-surface"
+      [icon]="icons.cloudOff"
+      (acted)="game.reload()"
+    >
+      No se pudo cargar el juego.
+    </app-state-message>
+  }
+}

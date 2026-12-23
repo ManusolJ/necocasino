@@ -70,6 +70,10 @@ describe('GameCard', () => {
     return http.expectOne(LIKE_URL);
   }
 
+  it('should lead to its game', () => {
+    expect(render().nativeElement.querySelector('a').getAttribute('href')).toBe('/games/coin_toss');
+  });
+
   it('should show the answer on every card of the game, and take the like back', () => {
     const card = render();
     const other = render();

@@ -21,6 +21,11 @@ export const LOBBY_ROUTES: Routes = [
         loadComponent: () => import('@features/game-library/library').then((mod) => mod.Library),
       },
       {
+        path: 'games/:kind',
+        title: 'Juego - Necocasino',
+        loadComponent: () => import('@features/game/game').then((mod) => mod.Game),
+      },
+      {
         path: 'wallet',
         title: 'Cartera - Necocasino',
         loadComponent: () => import('@features/wallet/wallet').then((mod) => mod.Wallet),
