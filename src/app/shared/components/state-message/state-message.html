@@ -1,0 +1,13 @@
+@if (icon(); as icon) {
+  <ng-icon [svg]="icon" size="32" class="text-muted" />
+}
+<p class="text-sm text-muted"><ng-content /></p>
+@if (retryable()) {
+  <button
+    type="button"
+    class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 font-medium transition-colors duration-150 enabled:hover:bg-content/5"
+    (click)="retry.emit()"
+  >
+    Reintentar
+  </button>
+}
