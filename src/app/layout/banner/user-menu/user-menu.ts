@@ -2,7 +2,7 @@ import type { ElementRef } from '@angular/core';
 
 import { NgIcon } from '@ng-icons/core';
 import { RouterLink } from '@angular/router';
-import { inject, signal, Injector, Component, viewChild, afterNextRender } from '@angular/core';
+import { inject, signal, Component, viewChild } from '@angular/core';
 import {
   lucideSun,
   lucideInfo,
@@ -23,13 +23,10 @@ import { Alert } from '@shared/components/alert/alert';
   templateUrl: './user-menu.html',
 })
 export class UserMenu {
-  private readonly injector = inject(Injector);
   private readonly themeStore = inject(ThemeStore);
   private readonly sessionStore = inject(SessionStore);
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-
-  private readonly logOutButton = viewChild.required<ElementRef<HTMLButtonElement>>('logOutButton');
 
   protected readonly icons = {
     sun: lucideSun,
@@ -67,6 +64,10 @@ export class UserMenu {
   }
 
   protected logOut(): void {
+    if (this.leaving()) {
+      return;
+    }
+
     this.leaving.set(true);
     this.logOutFailed.set(false);
 
@@ -74,9 +75,6 @@ export class UserMenu {
       error: () => {
         this.leaving.set(false);
         this.logOutFailed.set(true);
-        afterNextRender(() => this.logOutButton().nativeElement.focus(), {
-          injector: this.injector,
-        });
       },
     });
   }

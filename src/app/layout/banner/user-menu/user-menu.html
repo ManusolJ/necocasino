@@ -66,10 +66,9 @@
         <app-alert>No se pudo cerrar la sesión. Vuelve a intentarlo.</app-alert>
       }
       <button
-        #logOutButton
         type="button"
-        class="flex h-10 items-center gap-3 rounded-lg px-3 transition-colors duration-150 enabled:hover:bg-content/5 disabled:cursor-not-allowed disabled:opacity-50"
-        [disabled]="leaving()"
+        class="flex h-10 items-center gap-3 rounded-lg px-3 transition-colors duration-150 enabled:hover:bg-content/5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+        [attr.aria-disabled]="leaving() || null"
         [attr.aria-busy]="leaving()"
         (click)="logOut()"
       >
