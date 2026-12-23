@@ -40,10 +40,10 @@
     </app-state-message>
   } @else {
     <app-state-message
-      retryable
+      action="Reintentar"
       class="rounded-xl border border-line bg-surface"
       [icon]="icons.cloudOff"
-      (retry)="games.reload()"
+      (acted)="games.reload()"
     >
       No se pudo cargar la lista.
     </app-state-message>

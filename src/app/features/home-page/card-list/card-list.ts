@@ -9,9 +9,8 @@ import type { HomeSection } from '@models/home-section';
 
 import { gameQueryParams } from '@utils/game-query-params';
 
+import { GameCard } from '@shared/components/game-card/game-card';
 import { StateMessage } from '@shared/components/state-message/state-message';
-
-import { GameCard } from '../game-card/game-card';
 
 @Component({
   imports: [NgIcon, GameCard, RouterLink, StateMessage],
