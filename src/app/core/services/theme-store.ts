@@ -1,4 +1,4 @@
-import { inject, signal, Service, DOCUMENT } from '@angular/core';
+import { inject, signal, Service, computed, DOCUMENT } from '@angular/core';
 
 import type { ThemeValue } from '@models/theme-value';
 
@@ -12,11 +12,15 @@ export class ThemeStore {
 
   readonly theme = this.current.asReadonly();
 
+  readonly isLight = computed(() => this.current() === 'light');
+
   constructor() {
     this.document.documentElement.dataset['theme'] = this.current();
   }
 
-  setTheme(theme: ThemeValue): void {
+  toggle(): void {
+    const theme: ThemeValue = this.isLight() ? 'dark' : 'light';
+
     this.current.set(theme);
     this.document.documentElement.dataset['theme'] = theme;
 
