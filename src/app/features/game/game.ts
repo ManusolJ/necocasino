@@ -10,6 +10,7 @@ import { WalletStore } from '@core/services/wallet-store';
 import { RISK_LABELS } from '@constants/risk-labels';
 import { GAME_TYPE_LABELS } from '@constants/game-type-labels';
 
+import { whenVisible } from '@utils/when-visible';
 import { apiErrorCode } from '@utils/api-error-code';
 import { describePlayers } from '@utils/describe-players';
 
@@ -27,7 +28,6 @@ import { GameResults } from './game-results/game-results';
   templateUrl: './game.html',
   host: {
     class: 'flex flex-col gap-6 lg:gap-8',
-    '(document:visibilitychange)': 'refreshWhenVisible()',
   },
 })
 export class Game {
@@ -71,17 +71,13 @@ export class Game {
   });
 
   constructor() {
+    whenVisible(() => this.refresh());
+
     effect(() => {
       if (this.game.hasValue()) {
         this.title.setTitle(`${this.game.value().name} - Necocasino`);
       }
     });
-  }
-
-  protected refreshWhenVisible(): void {
-    if (document.visibilityState === 'visible' && this.walletStore.wallet()) {
-      this.walletStore.reload();
-    }
   }
 
   protected fillScreen(): void {
@@ -90,5 +86,11 @@ export class Game {
 
   protected goToLibrary(): void {
     void this.router.navigateByUrl('/library');
+  }
+
+  private refresh(): void {
+    if (this.walletStore.wallet()) {
+      this.walletStore.reload();
+    }
   }
 }
