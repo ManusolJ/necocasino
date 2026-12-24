@@ -54,13 +54,13 @@ The game cards have no picture here. Only the published ones have it.
 ## Before you push
 
 ```bash
-npm run lint
-npm run format:check
-npm test -- --watch=false
+npm run check
 npm run build
 ```
 
+`npm run check` runs the lint, the format check and the tests.
+
 `npm run format` fixes the format.
 
-**Every push to `main` goes live**: Cloudflare builds and publishes it without waiting for the checks on
-GitHub, so run these first.
+**Every push to `main` goes live**: Cloudflare builds it, runs `npm run check` and publishes it only if
+everything passes. It doesn't wait for the checks on GitHub.
