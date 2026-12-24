@@ -30,7 +30,7 @@ export class RoundClient {
   open(kind: string, key: string, message: OpenMessage): Observable<RoundResponse> {
     const { input, entryChips } = message;
 
-    return this.send(`/api/games/${kind}/rounds`, key, { entryChips, input });
+    return this.send(`/api/games/${encodeURIComponent(kind)}/rounds`, key, { entryChips, input });
   }
 
   act(key: string, message: ActMessage): Observable<RoundResponse> {
