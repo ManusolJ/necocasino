@@ -1,7 +1,7 @@
 import type { Observable } from 'rxjs';
 
-import { tap } from 'rxjs';
 import { Router } from '@angular/router';
+import { tap, share, finalize } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { inject, signal, Service } from '@angular/core';
 
@@ -19,12 +19,20 @@ export class SessionStore {
   private readonly http = inject(HttpClient);
   private readonly csrfStore = inject(CsrfStore);
 
+  private loading: Observable<Me> | null = null;
+
   private readonly current = signal<Me | null>(null);
 
   readonly me = this.current.asReadonly();
 
   load(): Observable<Me> {
-    return this.http.get<Me>(ME_URL).pipe(tap((me) => this.current.set(me)));
+    this.loading ??= this.http.get<Me>(ME_URL).pipe(
+      tap((me) => this.current.set(me)),
+      finalize(() => (this.loading = null)),
+      share(),
+    );
+
+    return this.loading;
   }
 
   logOut(): Observable<void> {
