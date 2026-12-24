@@ -1,0 +1,13 @@
+<div
+  class="-my-1 w-0 overflow-hidden py-1 transition-[width] duration-150 group-hover:w-32 group-has-active:w-32 group-has-focus-visible:w-32 motion-reduce:transition-none"
+>
+  <app-volume-slider class="w-32 px-2" />
+</div>
+<button
+  type="button"
+  class="flex size-10 items-center justify-center rounded-lg text-muted transition-colors duration-150 enabled:hover:bg-content/5 enabled:hover:text-content"
+  [attr.aria-label]="muted() ? 'Activar el sonido' : 'Silenciar el sonido'"
+  (click)="toggle()"
+>
+  <ng-icon [svg]="icon()" size="20" />
+</button>

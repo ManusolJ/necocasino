@@ -1,0 +1,13 @@
+<input
+  #slider
+  type="range"
+  min="0"
+  max="100"
+  step="5"
+  aria-label="Volumen"
+  class="h-10 w-full min-w-0 cursor-pointer accent-accent"
+  [value]="level()"
+  [attr.aria-valuetext]="level() + ' %'"
+  (input)="preview(slider.valueAsNumber)"
+  (change)="keep(slider.valueAsNumber)"
+/>

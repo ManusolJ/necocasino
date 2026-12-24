@@ -19,6 +19,7 @@ import {
 
 import { environment } from '@env/environment';
 
+import { SoundStore } from '@core/services/sound-store';
 import { ThemeStore } from '@core/services/theme-store';
 import { GameCatalog } from '@core/services/game-catalog';
 import { RoundClient } from '@core/services/round-client';
@@ -67,6 +68,7 @@ const NO_NEWS = 'Se ha cortado la conexión con la mesa. Seguimos intentándolo.
 export class GameFrame {
   private readonly document = inject(DOCUMENT);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly soundStore = inject(SoundStore);
   private readonly themeStore = inject(ThemeStore);
   private readonly roundClient = inject(RoundClient);
   private readonly walletStore = inject(WalletStore);
@@ -164,6 +166,8 @@ export class GameFrame {
       : null;
   });
 
+  private readonly volume = computed(() => this.soundStore.level() / 100);
+
   private readonly walletMissing = computed(
     () => this.walletStore.chips() === null && !this.walletStore.loading(),
   );
@@ -218,6 +222,14 @@ export class GameFrame {
 
       if (untracked(this.started)) {
         this.send({ type: 'theme', theme, palette: this.palette() });
+      }
+    });
+
+    effect(() => {
+      const volume = this.volume();
+
+      if (untracked(this.started)) {
+        this.send({ type: 'volume', volume });
       }
     });
 
@@ -299,6 +311,7 @@ export class GameFrame {
       game: this.game(),
       round,
       chips,
+      volume: this.volume(),
       theme: this.themeStore.theme(),
       palette: this.palette(),
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,

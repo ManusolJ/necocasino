@@ -52,6 +52,18 @@
         Tema
         <span class="ml-auto text-sm text-muted">{{ isLight() ? 'Claro' : 'Oscuro' }}</span>
       </button>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="flex h-10 flex-1 items-center gap-3 rounded-lg px-3 transition-colors duration-150 enabled:hover:bg-content/5"
+          [attr.aria-label]="muted() ? 'Activar el sonido' : 'Silenciar el sonido'"
+          (click)="toggleSound()"
+        >
+          <ng-icon [svg]="soundIcon()" size="20" />
+          Sonido
+        </button>
+        <app-volume-slider class="w-32 pr-3" />
+      </div>
       @if (me()?.admin) {
         <a
           routerLink="/admin"

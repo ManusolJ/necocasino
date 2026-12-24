@@ -11,9 +11,10 @@ import { Logo } from '@shared/components/logo/logo';
 import { ChipsPipe } from '@shared/pipes/chips-pipe';
 
 import { UserMenu } from './user-menu/user-menu';
+import { SoundControl } from './sound-control/sound-control';
 
 @Component({
-  imports: [Coin, Logo, NgIcon, UserMenu, ChipsPipe, RouterLink],
+  imports: [Coin, Logo, NgIcon, UserMenu, ChipsPipe, RouterLink, SoundControl],
   selector: 'app-banner',
   host: { class: 'contents' },
   templateUrl: './banner.html',

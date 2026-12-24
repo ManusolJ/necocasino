@@ -9,6 +9,7 @@ export type FrameMessage =
       game: GameDetail;
       round: Round | null;
       chips: number;
+      volume: number;
       theme: ThemeValue;
       palette: Palette;
       reducedMotion: boolean;
@@ -16,4 +17,5 @@ export type FrameMessage =
   | { type: 'round'; requestId: string; round: Round; chips: number }
   | { type: 'error'; requestId: string; code: string; round?: Round }
   | { type: 'chips'; chips: number }
+  | { type: 'volume'; volume: number }
   | { type: 'theme'; theme: ThemeValue; palette: Palette };

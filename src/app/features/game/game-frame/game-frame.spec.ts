@@ -8,6 +8,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 
 import { environment } from '@env/environment';
 
+import { SoundStore } from '@core/services/sound-store';
 import { ThemeStore } from '@core/services/theme-store';
 import { WalletStore } from '@core/services/wallet-store';
 import { ME_URL, SessionStore } from '@core/services/session-store';
@@ -533,6 +534,21 @@ describe('GameFrame', () => {
     expect(sent.at(-1)).toMatchObject({ type: 'theme', theme: 'light' });
     expect(page().querySelector('iframe')).toBe(frame);
     expect(frame?.src).toContain('theme=dark');
+  });
+
+  it('should give the game its volume, and each change after that', async () => {
+    const sound = TestBed.inject(SoundStore);
+    sound.keep(40);
+    await play();
+    expect(sent).toEqual([expect.objectContaining({ type: 'init', volume: 0.4 })]);
+
+    sound.toggle();
+    await settle();
+    expect(sent.at(-1)).toEqual({ v: 1, type: 'volume', volume: 0 });
+
+    sound.toggle();
+    await settle();
+    expect(sent.at(-1)).toEqual({ v: 1, type: 'volume', volume: 0.4 });
   });
 
   it('should load the build the games host names', async () => {

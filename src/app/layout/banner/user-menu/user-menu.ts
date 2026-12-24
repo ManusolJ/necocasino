@@ -2,7 +2,7 @@ import type { ElementRef } from '@angular/core';
 
 import { NgIcon } from '@ng-icons/core';
 import { RouterLink } from '@angular/router';
-import { inject, signal, Component, viewChild } from '@angular/core';
+import { inject, signal, computed, Component, viewChild } from '@angular/core';
 import {
   lucideSun,
   lucideInfo,
@@ -12,18 +12,24 @@ import {
   lucideSlidersHorizontal,
 } from '@ng-icons/lucide';
 
+import { SoundStore } from '@core/services/sound-store';
 import { ThemeStore } from '@core/services/theme-store';
 import { SessionStore } from '@core/services/session-store';
 
+import { volumeIcon } from '@utils/volume-icon';
+
 import { Alert } from '@shared/components/alert/alert';
 
+import { VolumeSlider } from '../volume-slider/volume-slider';
+
 @Component({
-  imports: [Alert, NgIcon, RouterLink],
+  imports: [Alert, NgIcon, RouterLink, VolumeSlider],
   selector: 'app-user-menu',
   host: { class: 'contents', '(click)': 'closeOutside($event)' },
   templateUrl: './user-menu.html',
 })
 export class UserMenu {
+  private readonly soundStore = inject(SoundStore);
   private readonly themeStore = inject(ThemeStore);
   private readonly sessionStore = inject(SessionStore);
 
@@ -46,6 +52,10 @@ export class UserMenu {
 
   protected readonly isLight = this.themeStore.isLight;
 
+  protected readonly muted = this.soundStore.muted;
+
+  protected readonly soundIcon = computed(() => volumeIcon(this.soundStore.level()));
+
   protected open(): void {
     this.logOutFailed.set(false);
     this.dialog().nativeElement.showModal();
@@ -63,6 +73,10 @@ export class UserMenu {
 
   protected changeTheme(): void {
     this.themeStore.toggle();
+  }
+
+  protected toggleSound(): void {
+    this.soundStore.toggle();
   }
 
   protected logOut(): void {
