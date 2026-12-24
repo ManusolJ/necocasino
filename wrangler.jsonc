@@ -1,13 +1,22 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "necocasino",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-10-05",
 
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "casino.necobotultimus.org", "custom_domain": true }],
 
+  "build": { "command": "npm run check" },
+
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "ratelimits": [
+    { "name": "ERROR_LIMIT", "namespace_id": "4200", "simple": { "limit": 20, "period": 60 } },
+  ],
+
   "assets": {
+    "binding": "ASSETS",
     "directory": "dist/casino/browser/",
     "not_found_handling": "single-page-application",
   },
