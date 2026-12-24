@@ -1,34 +1,25 @@
 import { NgIcon } from '@ng-icons/core';
 import { RouterLink } from '@angular/router';
-import { input, inject, computed, Component } from '@angular/core';
-import { lucideInbox, lucideCloudOff, lucideMoveRight } from '@ng-icons/lucide';
+import { lucideMoveRight } from '@ng-icons/lucide';
+import { input, computed, Component } from '@angular/core';
 
-import { GameCatalog } from '@core/services/game-catalog';
-
-import type { HomeSection } from '@models/home-section';
+import type { HomeList } from '@models/home-list';
 
 import { gameQueryParams } from '@utils/game-query-params';
 
 import { GameCard } from '@shared/components/game-card/game-card';
-import { StateMessage } from '@shared/components/state-message/state-message';
 
 @Component({
-  imports: [NgIcon, GameCard, RouterLink, StateMessage],
+  imports: [NgIcon, GameCard, RouterLink],
   selector: 'app-card-list',
   templateUrl: './card-list.html',
 })
 export class CardList {
-  private readonly catalog = inject(GameCatalog);
+  readonly list = input.required<HomeList>();
 
-  readonly section = input.required<HomeSection>();
+  protected readonly icons = { arrowRight: lucideMoveRight };
 
-  protected readonly icons = {
-    inbox: lucideInbox,
-    cloudOff: lucideCloudOff,
-    arrowRight: lucideMoveRight,
-  };
-
-  protected readonly games = this.catalog.list(() => this.section().query);
+  protected readonly section = computed(() => this.list().section);
 
   protected readonly headingId = computed(() => `home-${this.section().id}`);
 

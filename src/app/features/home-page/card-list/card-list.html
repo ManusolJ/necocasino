@@ -1,10 +1,6 @@
-<section
-  class="flex flex-col gap-3 lg:gap-4"
-  [attr.aria-labelledby]="headingId()"
-  [attr.aria-busy]="games.isLoading()"
->
+<section class="flex flex-col gap-3" [attr.aria-labelledby]="headingId()">
   <div class="flex flex-wrap items-center justify-between gap-x-4">
-    <h2 [id]="headingId()" class="flex items-center gap-2 text-lg font-semibold">
+    <h2 [id]="headingId()" class="flex min-h-10 items-center gap-2 text-lg font-semibold">
       {{ section().name }}
       <ng-icon [svg]="section().icon" size="20" class="text-muted" />
     </h2>
@@ -12,40 +8,18 @@
       <a
         routerLink="/library"
         [queryParams]="libraryParams()"
-        class="flex h-10 items-center gap-1 text-sm font-medium text-accent hover:underline lg:h-auto"
+        class="flex h-10 items-center gap-1 text-sm font-medium text-accent hover:underline"
       >
         {{ section().cta }}
         <ng-icon [svg]="icons.arrowRight" size="16" />
       </a>
     }
   </div>
-  @if (games.hasValue()) {
-    @let list = games.value().games;
-    @if (list.length === 0) {
-      <app-state-message class="rounded-xl border border-line bg-surface" [icon]="icons.inbox">
-        Esta lista está vacía.
-      </app-state-message>
-    } @else {
-      <div
-        class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-2 md:gap-8 md:overflow-visible md:px-0 lg:grid-cols-3"
-      >
-        @for (game of list; track game.kind) {
-          <app-game-card [game]="game" class="w-75 shrink-0 snap-start md:w-auto" />
-        }
-      </div>
+  <div
+    class="-mx-4 -my-1 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 py-1 md:-mx-6 md:scroll-px-6 lg:gap-8 md:px-6 lg:m-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:p-0"
+  >
+    @for (game of list().games; track game.kind) {
+      <app-game-card [game]="game" class="w-75 shrink-0 snap-start lg:w-auto" />
     }
-  } @else if (games.isLoading()) {
-    <app-state-message class="rounded-xl border border-line bg-surface">
-      Cargando juegos...
-    </app-state-message>
-  } @else {
-    <app-state-message
-      action="Reintentar"
-      class="rounded-xl border border-line bg-surface"
-      [icon]="icons.cloudOff"
-      (acted)="games.reload()"
-    >
-      No se pudo cargar la lista.
-    </app-state-message>
-  }
+  </div>
 </section>

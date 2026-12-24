@@ -39,6 +39,16 @@
     color-scheme: light;
   }
 
+  html {
+    scroll-padding-block: calc(var(--spacing) * 20);
+  }
+
+  @media (width >= 64rem) {
+    html {
+      scroll-padding-bottom: calc(var(--spacing) * 4);
+    }
+  }
+
   body {
     color: var(--color-content);
     font-size: var(--text-base);

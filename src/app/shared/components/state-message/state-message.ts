@@ -1,5 +1,5 @@
 import { NgIcon } from '@ng-icons/core';
-import { input, output, Component } from '@angular/core';
+import { input, output, Component, booleanAttribute } from '@angular/core';
 
 @Component({
   imports: [NgIcon],
@@ -13,6 +13,8 @@ export class StateMessage {
   readonly heading = input<string>();
 
   readonly action = input<string>();
+
+  readonly pending = input(false, { transform: booleanAttribute });
 
   readonly acted = output();
 }

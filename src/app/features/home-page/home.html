@@ -1,4 +1,44 @@
-<h1 class="text-2xl font-semibold tracking-wide">Inicio</h1>
-@for (section of sections; track section.id) {
-  <app-card-list [section]="section" />
+<h1 #title tabindex="-1" class="text-2xl font-semibold tracking-wide">Inicio</h1>
+<p class="sr-only" aria-live="polite">{{ status() }}</p>
+<app-lead-panel [lead]="lead()" />
+@for (list of lists(); track list.section.id) {
+  <app-card-list [list]="list" />
+}
+@if (waiting() && lists().length === 0) {
+  <div aria-hidden="true" class="flex flex-col gap-3">
+    <div class="h-10"></div>
+    <div
+      class="-mx-4 -my-1 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-hidden px-4 py-1 md:-mx-6 md:scroll-px-6 lg:gap-8 md:px-6 lg:m-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:p-0"
+    >
+      @for (card of [1, 2, 3]; track card) {
+        <div
+          class="w-75 shrink-0 overflow-hidden rounded-xl border border-line bg-surface lg:w-auto"
+        >
+          <div class="h-45 bg-felt"></div>
+          <div class="h-32 lg:h-26"></div>
+        </div>
+      }
+    </div>
+  </div>
+}
+@if (failed() && !waiting()) {
+  <app-state-message
+    action="Reintentar"
+    class="rounded-xl border border-line bg-surface"
+    [icon]="icons.cloudOff"
+    [pending]="retrying()"
+    (acted)="retry()"
+  >
+    {{
+      lists().length > 0
+        ? 'No se pudieron cargar todas las listas.'
+        : 'No se pudieron cargar los juegos.'
+    }}
+  </app-state-message>
+} @else if (!waiting() && lists().length === 0) {
+  <app-state-message class="rounded-xl border border-line bg-surface" [icon]="icons.dices">
+    Todavía no hay juegos en la mesa.
+  </app-state-message>
+} @else if (!waiting() && noFavorites()) {
+  <p class="text-sm text-muted">Toca el corazón de un juego para guardarlo en tus favoritos.</p>
 }

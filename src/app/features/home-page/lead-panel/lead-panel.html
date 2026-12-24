@@ -1,0 +1,80 @@
+@if (walletPending()) {
+  <div
+    aria-hidden="true"
+    class="flex min-h-54 flex-col justify-center gap-4 rounded-xl border border-line bg-felt p-4 md:min-h-58 md:flex-row md:items-center md:justify-between md:gap-8 md:p-6"
+  ></div>
+} @else if (gift(); as gift) {
+  <section
+    aria-labelledby="lead"
+    class="flex min-h-54 flex-col justify-center gap-4 rounded-xl border border-line bg-felt p-4 md:min-h-58 md:flex-row md:items-center md:justify-between md:gap-8 md:p-6"
+  >
+    <div class="flex min-w-0 flex-col gap-4">
+      <div class="flex flex-col gap-2">
+        <h2 id="lead" class="text-2xl font-bold lg:text-4xl">La limosna de Neco-Arc</h2>
+        <p class="tabular-nums">
+          Te quedan pocas fichas. Llévate {{ gift.giftChips | chips }} gratis.
+        </p>
+      </div>
+      <div class="flex flex-col gap-2 md:flex-row">
+        <a appButtonLink size="lg" routerLink="/wallet" class="md:shrink-0">Ir a por mis fichas</a>
+        @if (canPlay() && lead(); as lead) {
+          <a
+            class="flex min-h-12 items-center justify-center rounded-lg px-4 text-center font-medium transition-colors duration-150 hover:bg-content/5"
+            [routerLink]="['/games', lead.game.kind]"
+          >
+            Jugar a {{ lead.game.name }}
+          </a>
+        }
+      </div>
+    </div>
+    <div class="hidden shrink-0 md:block"><app-coin size="136" /></div>
+  </section>
+} @else if (!canPlay()) {
+  <section
+    aria-labelledby="lead"
+    class="flex min-h-54 flex-col justify-center gap-4 rounded-xl border border-line bg-felt p-4 md:min-h-58 md:flex-row md:items-center md:justify-between md:gap-8 md:p-6"
+  >
+    <div class="flex min-w-0 flex-col gap-4">
+      <div class="flex flex-col gap-2">
+        <h2 id="lead" class="text-2xl font-bold lg:text-4xl">No te quedan fichas</h2>
+        <p>Mira en tu cartera cómo conseguir más.</p>
+      </div>
+      <a appButtonLink size="lg" routerLink="/wallet" class="md:self-start">Ir a Cartera</a>
+    </div>
+    <div class="hidden shrink-0 md:block"><app-coin size="136" /></div>
+  </section>
+} @else if (lead(); as lead) {
+  <section
+    aria-labelledby="lead"
+    class="flex min-h-54 flex-col justify-center gap-4 rounded-xl border border-line bg-felt p-4 md:min-h-58 md:flex-row md:items-center md:justify-between md:gap-8 md:p-6"
+  >
+    <div class="flex min-w-0 flex-col gap-4">
+      <div class="flex flex-col gap-2">
+        <p class="text-sm text-muted">
+          {{ lead.favorite ? 'De tus favoritos' : 'Lo que más gusta' }}
+        </p>
+        <h2 id="lead" class="text-2xl font-bold wrap-break-word lg:text-4xl">
+          {{ lead.game.name }}
+        </h2>
+        <p>{{ lead.game.shortDescription }}</p>
+      </div>
+      <a
+        appButtonLink
+        size="lg"
+        class="md:min-w-40 md:self-start"
+        [routerLink]="['/games', lead.game.kind]"
+      >
+        Jugar
+        <span class="sr-only">a {{ lead.game.name }}</span>
+      </a>
+    </div>
+    <div class="hidden h-34 w-80 shrink-0 overflow-hidden md:block">
+      <app-game-art class="h-45" [kind]="lead.game.kind" />
+    </div>
+  </section>
+} @else if (lead() === undefined) {
+  <div
+    aria-hidden="true"
+    class="flex min-h-54 flex-col justify-center gap-4 rounded-xl border border-line bg-felt p-4 md:min-h-58 md:flex-row md:items-center md:justify-between md:gap-8 md:p-6"
+  ></div>
+}

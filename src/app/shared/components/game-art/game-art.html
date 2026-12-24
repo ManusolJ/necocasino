@@ -1,0 +1,10 @@
+@if (showArt()) {
+  <img
+    [src]="art()"
+    alt=""
+    width="320"
+    height="180"
+    class="size-full object-contain"
+    (error)="hideArt()"
+  />
+}

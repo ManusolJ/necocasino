@@ -8,9 +8,11 @@
 @if (action(); as action) {
   <button
     type="button"
-    class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 font-medium transition-colors duration-150 enabled:hover:bg-content/5"
+    class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 font-medium transition-colors duration-150 not-aria-disabled:hover:bg-content/5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+    [attr.aria-busy]="pending() || null"
+    [attr.aria-disabled]="pending() || null"
     (click)="acted.emit()"
   >
-    {{ action }}
+    {{ pending() ? 'Cargando...' : action }}
   </button>
 }

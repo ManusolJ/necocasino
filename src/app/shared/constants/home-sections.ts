@@ -1,4 +1,10 @@
-import { lucideUser, lucideHeart, lucideUsers, lucideSparkles } from '@ng-icons/lucide';
+import {
+  lucideUser,
+  lucideFlame,
+  lucideHeart,
+  lucideUsers,
+  lucideSparkles,
+} from '@ng-icons/lucide';
 
 import type { HomeSection } from '@models/home-section';
 
@@ -9,7 +15,7 @@ export const HOME_PAGE_SECTIONS: readonly HomeSection[] = [
     id: 'favorites',
     name: 'Tus favoritos',
     icon: lucideHeart,
-    cta: 'Ver mis juegos favoritos',
+    cta: 'Ver favoritos',
     query: {
       favorites: true,
       limit: SECTION_LIMIT,
@@ -19,7 +25,7 @@ export const HOME_PAGE_SECTIONS: readonly HomeSection[] = [
     id: 'newest',
     name: 'Novedades',
     icon: lucideSparkles,
-    cta: 'Ver los juegos más nuevos',
+    cta: 'Ver novedades',
     query: {
       sort: 'newest',
       limit: SECTION_LIMIT,
@@ -28,8 +34,8 @@ export const HOME_PAGE_SECTIONS: readonly HomeSection[] = [
   {
     id: 'popular',
     name: 'Más populares',
-    icon: lucideHeart,
-    cta: 'Ver los juegos más populares',
+    icon: lucideFlame,
+    cta: 'Ver populares',
     query: {
       sort: 'liked',
       limit: SECTION_LIMIT,
@@ -37,7 +43,7 @@ export const HOME_PAGE_SECTIONS: readonly HomeSection[] = [
   },
   {
     id: 'featured-single',
-    name: 'Juegos destacados de 1 jugador',
+    name: 'Destacados de un jugador',
     icon: lucideUser,
     query: {
       featured: true,
@@ -47,7 +53,7 @@ export const HOME_PAGE_SECTIONS: readonly HomeSection[] = [
   },
   {
     id: 'featured-multi',
-    name: 'Juegos destacados de +2 jugadores',
+    name: 'Destacados multijugador',
     icon: lucideUsers,
     query: {
       featured: true,

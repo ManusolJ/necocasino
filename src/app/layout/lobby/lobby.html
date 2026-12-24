@@ -1,7 +1,18 @@
+<button
+  type="button"
+  class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-20 focus:h-10 focus:rounded-lg focus:bg-accent focus:px-4 focus:font-medium focus:text-bg"
+  (click)="content.focus()"
+>
+  Saltar al contenido
+</button>
 <app-sidebar />
 <div class="flex min-w-0 flex-1 flex-col">
   <app-banner />
-  <main class="mx-auto flex w-full flex-1 flex-col px-4 py-6 md:px-6 lg:max-w-7xl lg:py-8">
+  <main
+    #content
+    tabindex="-1"
+    class="mx-auto flex w-full flex-1 flex-col px-4 py-6 md:px-6 lg:max-w-7xl lg:py-8"
+  >
     <router-outlet />
   </main>
 </div>

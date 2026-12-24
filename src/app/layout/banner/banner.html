@@ -1,17 +1,22 @@
 <header
   class="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-end gap-2 border-b border-line bg-surface px-4 lg:h-16 lg:gap-3 lg:px-6"
 >
-  <a routerLink="/home" class="mr-auto rounded-lg lg:hidden">
+  <a routerLink="/home" class="mr-auto flex h-10 items-center rounded-lg lg:hidden">
     <app-logo />
   </a>
-  <span class="flex h-10 items-center gap-2 rounded-full border border-line bg-content/5 px-3">
+  @let amount = chips();
+  <a
+    routerLink="/wallet"
+    class="flex h-10 items-center gap-2 rounded-full border border-line bg-content/5 px-3 transition-colors duration-150 hover:border-muted"
+  >
     <app-coin />
-    <span class="text-sm font-medium tabular-nums">
-      @let amount = chips();
+    <span class="text-sm font-medium tabular-nums" [attr.aria-hidden]="amount === null || null">
       {{ amount === null ? '-' : (amount | chips) }}
     </span>
-    <span class="sr-only">fichas</span>
-  </span>
+    <span class="sr-only">
+      {{ amount === null ? 'Saldo no disponible' : 'fichas' }}, ir a Cartera
+    </span>
+  </a>
   <button
     type="button"
     class="hidden size-10 items-center justify-center rounded-lg text-muted transition-colors duration-150 enabled:hover:bg-content/5 enabled:hover:text-content lg:flex"

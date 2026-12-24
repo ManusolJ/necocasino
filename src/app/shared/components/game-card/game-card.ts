@@ -1,9 +1,7 @@
 import { NgIcon } from '@ng-icons/core';
 import { RouterLink } from '@angular/router';
 import { lucideHeart, lucideGauge, lucideUsers } from '@ng-icons/lucide';
-import { input, inject, signal, computed, Component, linkedSignal } from '@angular/core';
-
-import { environment } from '@env/environment';
+import { input, inject, computed, Component, linkedSignal } from '@angular/core';
 
 import { LikeStore } from '@core/services/like-store';
 
@@ -14,9 +12,10 @@ import { RISK_LABELS } from '@constants/risk-labels';
 import { describePlayers } from '@utils/describe-players';
 
 import { ChipsPipe } from '@shared/pipes/chips-pipe';
+import { GameArt } from '@shared/components/game-art/game-art';
 
 @Component({
-  imports: [NgIcon, ChipsPipe, RouterLink],
+  imports: [NgIcon, GameArt, ChipsPipe, RouterLink],
   selector: 'app-game-card',
   templateUrl: './game-card.html',
   host: { class: 'flex' },
@@ -27,12 +26,6 @@ export class GameCard {
   readonly game = input.required<ListedGame>();
 
   protected readonly icons = { heart: lucideHeart, gauge: lucideGauge, users: lucideUsers };
-
-  private readonly failedArt = signal<string | null>(null);
-
-  protected readonly art = computed(() => `${environment.gamesUrl}/${this.game().kind}/art.svg`);
-
-  protected readonly showArt = computed(() => this.failedArt() !== this.art());
 
   protected readonly risk = computed(() => RISK_LABELS[this.game().risk]);
 
@@ -55,9 +48,5 @@ export class GameCard {
   protected toggleLike(): void {
     this.pressed.set(true);
     this.likeStore.setLiked(this.game().kind, !this.like().liked);
-  }
-
-  protected hideArt(): void {
-    this.failedArt.set(this.art());
   }
 }
