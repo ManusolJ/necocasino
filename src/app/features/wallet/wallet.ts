@@ -13,10 +13,10 @@ import { whenVisible } from '@utils/when-visible';
 import { Coin } from '@shared/components/coin/coin';
 import { ChipsPipe } from '@shared/pipes/chips-pipe';
 import { Alert } from '@shared/components/alert/alert';
+import { History } from '@shared/components/history/history';
 import { TabList } from '@shared/components/tab-list/tab-list';
 import { StateMessage } from '@shared/components/state-message/state-message';
 
-import { History } from './history/history';
 import { ExchangeCard } from './exchange-card/exchange-card';
 import { DailyGiftCard } from './daily-gift-card/daily-gift-card';
 

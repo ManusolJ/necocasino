@@ -73,6 +73,14 @@
           <ng-icon [svg]="icons.sliders" size="20" />
           Administrar juegos
         </a>
+        <a
+          routerLink="/admin/players"
+          class="flex h-10 items-center gap-3 rounded-lg px-3 transition-colors duration-150 hover:bg-content/5"
+          (click)="close()"
+        >
+          <ng-icon [svg]="icons.users" size="20" />
+          Administrar jugadores
+        </a>
       }
       <a
         routerLink="/about"

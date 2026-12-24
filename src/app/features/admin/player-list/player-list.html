@@ -1,0 +1,120 @@
+@let filter = query();
+@let list = shown();
+<div class="flex flex-col gap-1">
+  <h1 class="text-2xl font-semibold tracking-wide">Administrar jugadores</h1>
+  <p class="min-h-5 text-sm text-muted tabular-nums" aria-live="polite">
+    @if (failed()) {
+      <span class="sr-only">No se pudieron cargar los jugadores.</span>
+    } @else if (list) {
+      {{ list.total | chips }} {{ list.total | plural: 'jugador' : 'jugadores' }}
+    }
+  </p>
+</div>
+<div
+  role="search"
+  aria-label="Jugadores"
+  class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
+>
+  <app-search-box
+    label="Nombre o id de Discord"
+    class="lg:w-80"
+    [value]="filter.q"
+    (searched)="change({ q: $event }, true)"
+  />
+  <label class="relative flex h-10 items-center rounded-lg border border-muted bg-bg pl-4">
+    <span>Orden:</span>
+    <select
+      #sortBox
+      class="h-full flex-1 appearance-none rounded-lg bg-transparent pr-11 pl-1"
+      (change)="sortBy(sortBox.selectedIndex)"
+    >
+      @for (sort of sorts; track sort.value) {
+        <option [value]="sort.value" [selected]="sort.value === (filter.sort ?? 'name')">
+          {{ sort.name }}
+        </option>
+      }
+    </select>
+    <ng-icon
+      [svg]="icons.chevronDown"
+      size="20"
+      class="pointer-events-none absolute right-4 text-muted"
+    />
+  </label>
+</div>
+<section aria-labelledby="results" [attr.aria-busy]="players.isLoading()">
+  <h2 id="results" class="sr-only">Resultados</h2>
+  @if (failed()) {
+    <app-state-message
+      [action]="refused() ? undefined : 'Reintentar'"
+      class="rounded-xl border border-line bg-surface"
+      [icon]="icons.cloudOff"
+      (acted)="players.reload()"
+    >
+      {{
+        refused()
+          ? 'Ya no tienes permiso para administrar el casino.'
+          : 'No se pudieron cargar los jugadores.'
+      }}
+    </app-state-message>
+  } @else if (!list) {
+    <app-state-message class="animate-late rounded-xl border border-line bg-surface">
+      Cargando jugadores...
+    </app-state-message>
+  } @else if (list.players.length > 0) {
+    <div class="flex animate-appear flex-col gap-3">
+      <ul class="divide-y divide-line rounded-xl border border-line bg-surface p-2 md:p-4">
+        @for (player of list.players; track player.id) {
+          <li>
+            <a
+              class="flex items-center gap-3 rounded-lg p-2 transition-colors duration-150 hover:bg-content/5"
+              [routerLink]="['/admin/players', player.id]"
+            >
+              <img
+                alt=""
+                width="32"
+                height="32"
+                class="size-8 shrink-0 rounded-full bg-felt"
+                [src]="player.avatarUrl"
+              />
+              <span class="min-w-0 flex-1">
+                <span class="block truncate">{{ player.displayName }}</span>
+                <span class="block truncate text-sm text-muted tabular-nums">
+                  @if (player.blocked) {
+                    <span class="text-danger">Bloqueado</span> -
+                  }
+                  {{ momentOf(player.lastLoginAt) }}
+                </span>
+              </span>
+              <span class="shrink-0 text-right tabular-nums">
+                {{ player.chips | chips }}
+                <span class="text-sm text-muted">
+                  {{ player.chips | plural: 'ficha' : 'fichas' }}
+                </span>
+              </span>
+              <ng-icon [svg]="icons.chevronRight" size="20" class="text-muted" />
+            </a>
+          </li>
+        }
+      </ul>
+      @if (list.total > list.players.length) {
+        <p class="text-sm text-muted tabular-nums">
+          Solo se muestran {{ list.players.length }}. Busca por nombre para encontrar a los demás.
+        </p>
+      }
+    </div>
+  } @else if (filter.q) {
+    <app-state-message
+      heading="Ningún jugador coincide"
+      action="Quitar la búsqueda"
+      class="rounded-xl border border-line bg-surface"
+      [icon]="icons.search"
+      (acted)="clear()"
+    >
+      Prueba con otra parte del nombre o con el id completo.
+    </app-state-message>
+  } @else {
+    <app-state-message class="rounded-xl border border-line bg-surface" [icon]="icons.users">
+      Todavía no ha entrado nadie.
+    </app-state-message>
+  }
+</section>

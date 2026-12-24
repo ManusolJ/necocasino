@@ -1,0 +1,36 @@
+<form
+  aria-labelledby="adjustment"
+  class="flex w-full min-w-0 flex-col gap-4 rounded-xl border border-line bg-surface p-4 md:p-6"
+  [formRoot]="form"
+>
+  <h2 id="adjustment" class="text-lg font-semibold">Ajustar saldo</h2>
+  <app-pill-group
+    label="Dar o quitar"
+    [options]="directions"
+    [value]="model().direction"
+    (picked)="pick($event)"
+  />
+  <div class="flex items-start gap-3">
+    <app-text-field label="Fichas" [numeric]="true" [field]="form.chips" />
+    <app-text-field label="Puntos" [numeric]="true" [field]="form.points" />
+  </div>
+  <app-text-field label="Motivo" [field]="form.reason" />
+  @if (failure(); as message) {
+    <app-alert>{{ message }}</app-alert>
+  }
+  <p
+    class="min-h-5 text-sm tabular-nums"
+    aria-live="polite"
+    [class]="receipt() ? 'text-success' : 'text-muted'"
+  >
+    {{ receipt() ?? outcome() }}
+  </p>
+  <button
+    type="submit"
+    class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 font-medium text-bg tabular-nums active:translate-y-px enabled:hover:bg-accent/90 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 lg:self-start"
+    [attr.aria-busy]="sending()"
+    [attr.aria-disabled]="sending() || null"
+  >
+    {{ sending() ? 'Enviando...' : submitLabel() }}
+  </button>
+</form>

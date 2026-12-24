@@ -17,12 +17,13 @@ describe('Auth', () => {
     return harness.routeNativeElement as HTMLElement;
   }
 
-  it('should say why the login failed', async () => {
-    const page = await open('/auth?error=not_member');
+  it.each([
+    ['not_member', 'Tu cuenta de Discord no está en el servidor.'],
+    ['blocked', 'Un administrador ha bloqueado tu cuenta en el casino.'],
+  ])('should say why the login failed (%s)', async (error, message) => {
+    const page = await open(`/auth?error=${error}`);
 
-    expect(page.querySelector('[role=alert]')?.textContent).toContain(
-      'Tu cuenta de Discord no está en el servidor.',
-    );
+    expect(page.querySelector('[role=alert]')?.textContent).toContain(message);
   });
 
   it('should show nothing for a reason it does not know', async () => {

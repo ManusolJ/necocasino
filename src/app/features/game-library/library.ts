@@ -1,9 +1,8 @@
 import type { ElementRef } from '@angular/core';
 
 import { NgIcon } from '@ng-icons/core';
-import { Subject, debounceTime } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, ActivatedRoute } from '@angular/router';
-import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { inject, computed, Component, untracked, viewChild, linkedSignal } from '@angular/core';
 import {
   lucideHeart,
@@ -22,20 +21,18 @@ import type { GameQuery } from '@models/game-query';
 import type { ListedGame } from '@models/listed-game';
 import type { PlayerCount } from '@models/player-count';
 
-import { pathOf } from '@utils/path-of';
 import { parseGameQuery } from '@utils/parse-game-query';
 import { gameQueryParams } from '@utils/game-query-params';
 
 import { PluralPipe } from '@shared/pipes/plural-pipe';
 import { Switch } from '@shared/components/switch/switch';
 import { GameCard } from '@shared/components/game-card/game-card';
+import { SearchBox } from '@shared/components/search-box/search-box';
 import { PillGroup } from '@shared/components/pill-group/pill-group';
 import { StateMessage } from '@shared/components/state-message/state-message';
 
-const TYPING_PAUSE_MS = 300;
-
 @Component({
-  imports: [NgIcon, Switch, GameCard, PillGroup, PluralPipe, StateMessage],
+  imports: [NgIcon, Switch, GameCard, PillGroup, SearchBox, PluralPipe, StateMessage],
   selector: 'app-library',
   templateUrl: './library.html',
   host: { class: 'flex flex-col gap-4 lg:gap-6' },
@@ -46,6 +43,8 @@ export class Library {
   private readonly catalog = inject(GameCatalog);
 
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+
+  private readonly searchBox = viewChild.required(SearchBox);
 
   protected readonly icons = {
     heart: lucideHeart,
@@ -126,39 +125,8 @@ export class Library {
 
   protected readonly failed = computed(() => this.games.error() && !this.games.isLoading());
 
-  private typing = false;
-
-  protected readonly searchText = linkedSignal<string | undefined, string>({
-    source: () => this.query().q,
-    computation: (q, previous) => {
-      const alreadyShown = previous && (this.typing || (previous.value.trim() || undefined) === q);
-
-      return alreadyShown ? previous.value : (q ?? '');
-    },
-  });
-
-  private readonly typed = new Subject<void>();
-
-  constructor() {
-    this.typed.pipe(debounceTime(TYPING_PAUSE_MS), takeUntilDestroyed()).subscribe(() => {
-      this.typing = false;
-
-      if (this.isLeaving()) {
-        return;
-      }
-
-      this.change({ q: this.searchText().trim() }, true);
-    });
-  }
-
   protected sortBy(index: number): void {
     this.change({ sort: this.sorts[index].value });
-  }
-
-  protected search(text: string): void {
-    this.typing = true;
-    this.searchText.set(text);
-    this.typed.next();
   }
 
   protected change(changes: Partial<GameQuery>, replaceUrl = false): void {
@@ -171,7 +139,7 @@ export class Library {
   }
 
   protected clear(): void {
-    this.searchText.set('');
+    this.searchBox().clear();
     this.change({
       q: undefined,
       mode: undefined,
@@ -180,11 +148,5 @@ export class Library {
       favorites: false,
     });
     this.title().nativeElement.focus();
-  }
-
-  private isLeaving(): boolean {
-    const destination = this.router.currentNavigation()?.extractedUrl;
-
-    return destination !== undefined && pathOf(destination) !== pathOf(this.router.url);
   }
 }

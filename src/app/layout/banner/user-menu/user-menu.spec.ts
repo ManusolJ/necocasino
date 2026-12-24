@@ -18,6 +18,8 @@ describe('UserMenu', () => {
     TestBed.inject(HttpTestingController).expectOne(ME_URL).flush({ user: {}, guild: {}, admin });
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('a[href="/admin"]') !== null).toBe(admin);
+    for (const path of ['/admin', '/admin/players']) {
+      expect(fixture.nativeElement.querySelector(`a[href="${path}"]`) !== null).toBe(admin);
+    }
   });
 });

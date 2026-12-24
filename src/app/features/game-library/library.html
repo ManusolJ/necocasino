@@ -12,23 +12,12 @@
 </div>
 <div role="search" aria-label="Juegos" class="flex flex-col gap-3">
   <div class="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center">
-    <label class="relative flex items-center lg:w-80">
-      <span class="sr-only">Buscar un juego</span>
-      <ng-icon
-        [svg]="icons.search"
-        size="20"
-        class="pointer-events-none absolute left-4 text-muted"
-      />
-      <input
-        #searchBox
-        type="search"
-        placeholder="Buscar un juego"
-        maxlength="50"
-        class="h-10 w-full rounded-lg border border-muted bg-bg pr-4 pl-11 placeholder:text-muted"
-        [value]="searchText()"
-        (input)="search(searchBox.value)"
-      />
-    </label>
+    <app-search-box
+      label="Buscar un juego"
+      class="lg:w-80"
+      [value]="filter.q"
+      (searched)="change({ q: $event }, true)"
+    />
     <app-pill-group
       label="Modo"
       class="lg:mr-auto"

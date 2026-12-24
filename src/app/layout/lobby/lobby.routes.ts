@@ -58,6 +58,20 @@ export const LOBBY_ROUTES: Routes = [
         loadComponent: () =>
           import('@features/admin/game-editor/game-editor').then((mod) => mod.GameEditor),
       },
+      {
+        path: 'admin/players',
+        title: 'Administrar jugadores - Necocasino',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('@features/admin/player-list/player-list').then((mod) => mod.PlayerList),
+      },
+      {
+        path: 'admin/players/:id',
+        title: 'Jugador - Necocasino',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('@features/admin/player-account/player-account').then((mod) => mod.PlayerAccount),
+      },
     ],
   },
 ];

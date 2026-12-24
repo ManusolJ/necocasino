@@ -38,6 +38,9 @@
                   @case ('daily_gift') {
                     <ng-icon [svg]="icons.gift" size="16" />
                   }
+                  @case ('adjustment') {
+                    <ng-icon [svg]="icons.adjustment" size="16" />
+                  }
                   @case ('round_charge') {
                     <ng-icon [svg]="icons.bet" size="16" class="text-muted" />
                   }
@@ -51,10 +54,12 @@
                 <p class="truncate text-sm text-muted tabular-nums">{{ detail(entry) }}</p>
               </div>
               <div class="shrink-0 text-right tabular-nums">
-                <p class="font-medium" [class.text-success]="entry.chipsDelta > 0">
-                  {{ entry.chipsDelta | delta }}
-                  <span class="sr-only">{{ entry.chipsDelta | plural: 'ficha' : 'fichas' }}</span>
-                </p>
+                @if (entry.chipsDelta !== 0) {
+                  <p class="font-medium" [class.text-success]="entry.chipsDelta > 0">
+                    {{ entry.chipsDelta | delta }}
+                    <span class="sr-only">{{ entry.chipsDelta | plural: 'ficha' : 'fichas' }}</span>
+                  </p>
+                }
                 @if (entry.pointsDelta !== 0) {
                   <p class="text-sm text-muted">
                     {{ entry.pointsDelta | delta }}

@@ -9,8 +9,10 @@ import {
   lucideCloudOff,
   lucideArrowUpRight,
   lucideArrowDownLeft,
+  lucideSlidersHorizontal,
 } from '@ng-icons/lucide';
 import {
+  input,
   inject,
   signal,
   effect,
@@ -63,6 +65,10 @@ export class History {
   private readonly exchangeStore = inject(ExchangeStore);
   private readonly dailyGiftStore = inject(DailyGiftStore);
 
+  readonly playerId = input<string>();
+
+  readonly changes = input(0);
+
   private readonly rows = viewChildren<ElementRef<HTMLLIElement>>('row');
 
   protected readonly tabs: readonly Option<HistoryGroup>[] = [
@@ -87,11 +93,12 @@ export class History {
     inbox: lucideInbox,
     cashOut: lucideArrowUpRight,
     cloudOff: lucideCloudOff,
+    adjustment: lucideSlidersHorizontal,
   };
 
   protected readonly group = signal<HistoryGroup>('all');
 
-  protected readonly latest = this.ledger.latest(this.group);
+  protected readonly latest = this.ledger.latest(this.group, this.playerId);
 
   protected readonly failed = linkedSignal<boolean | null, boolean>({
     source: () => (this.latest.isLoading() ? null : this.latest.error() !== undefined),
@@ -142,7 +149,8 @@ export class History {
   });
 
   private readonly stale = linkedSignal<number, boolean>({
-    source: () => this.exchangeStore.endedCount() + this.dailyGiftStore.endedCount(),
+    source: () =>
+      this.exchangeStore.endedCount() + this.dailyGiftStore.endedCount() + this.changes(),
     computation: (_, previous) => previous !== undefined,
   });
 
@@ -172,7 +180,7 @@ export class History {
     this.loadMoreFailed.set(false);
 
     this.ledger
-      .older(group, before)
+      .older(group, before, this.playerId())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {
@@ -204,6 +212,10 @@ export class History {
 
     if (entry.kind === 'daily_gift') {
       return 'Limosna de Neco-Arc';
+    }
+
+    if (entry.kind === 'adjustment') {
+      return 'Ajuste de un administrador';
     }
 
     return entry.gameName ?? 'Juego';

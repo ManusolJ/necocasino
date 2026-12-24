@@ -10,6 +10,7 @@ import { ButtonLink } from '@shared/directives/button-link';
 
 const ERROR_MESSAGES: ReadonlyMap<string, string> = new Map([
   ['not_member', 'Tu cuenta de Discord no está en el servidor. Únete y vuelve a intentarlo.'],
+  ['blocked', 'Un administrador ha bloqueado tu cuenta en el casino.'],
   ['state_mismatch', 'El inicio de sesión se interrumpió o caducó. Vuelve a intentarlo.'],
   ['discord_unavailable', 'Discord no responde ahora mismo. Inténtalo de nuevo en unos minutos.'],
   ['rate_limited', 'Demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo.'],

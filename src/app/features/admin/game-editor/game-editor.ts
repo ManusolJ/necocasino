@@ -46,9 +46,8 @@ import { parseWholeNumber } from '@utils/parse-whole-number';
 
 import { Alert } from '@shared/components/alert/alert';
 import { Switch } from '@shared/components/switch/switch';
+import { TextField } from '@shared/components/text-field/text-field';
 import { StateMessage } from '@shared/components/state-message/state-message';
-
-import { TextField } from './text-field/text-field';
 
 const MAX_PLAYERS = 100;
 const MAX_ENTRY_CHIPS = 1_000_000;

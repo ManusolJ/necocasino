@@ -171,6 +171,46 @@ describe('History', () => {
     expect(page.querySelector('li')?.textContent).toContain('Limosna de Neco-Arc');
   });
 
+  it("should name an adjustment, and leave out the chips it didn't move", async () => {
+    click('Cargar más');
+    const [adjustment] = historyOf([7], null).entries;
+    asked('before=8').flush({
+      nextBefore: null,
+      entries: [
+        {
+          ...adjustment,
+          kind: 'adjustment',
+          chipsDelta: 0,
+          pointsDelta: 25,
+          roundId: null,
+          game: null,
+          gameName: null,
+        },
+      ],
+    });
+    await fixture.whenStable();
+
+    const row = page.querySelectorAll('li')[2].textContent;
+    expect(row).toContain('Ajuste de un administrador');
+    expect(row).toContain('puntos');
+    expect(row).not.toContain('fichas');
+  });
+
+  it("should read another player's movements, and again when they change", async () => {
+    fixture.componentRef.setInput('playerId', '42');
+    fixture.detectChanges();
+    const url = (request: { url: string }) => request.url.endsWith('/api/admin/players/42/history');
+    http.expectOne(url).flush(historyOf([3], 3));
+    await fixture.whenStable();
+    expect(deltas()).toEqual(['+3']);
+
+    click('Cargar más');
+    http.expectOne((request) => url(request) && request.params.get('before') === '3');
+    fixture.componentRef.setInput('changes', 1);
+    fixture.detectChanges();
+    http.expectOne((request) => url(request) && !request.params.has('before'));
+  });
+
   it('should read the list once more for a movement made while it was loading', async () => {
     endExchange();
     const first = asked('');

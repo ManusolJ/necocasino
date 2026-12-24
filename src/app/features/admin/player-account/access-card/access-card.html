@@ -1,0 +1,41 @@
+@let blocked = player().blocked;
+<section
+  aria-labelledby="access"
+  class="flex w-full min-w-0 flex-col gap-4 rounded-xl border border-line bg-surface p-4 md:p-6"
+>
+  <div class="flex flex-col gap-1">
+    <h2 id="access" class="text-lg font-semibold">Acceso</h2>
+    <p class="text-sm text-muted" aria-live="polite">
+      @if (blocked) {
+        <span class="text-danger">Bloqueado.</span> No puede entrar en el casino. Conserva sus
+        fichas y sus puntos.
+      } @else if (player().admin) {
+        Es administrador, así que no se puede bloquear.
+      } @else {
+        Puede entrar. Si lo bloqueas, se cierran sus sesiones y no podrá volver a entrar. Conserva
+        sus fichas y sus puntos.
+      }
+    </p>
+  </div>
+  @if (blocked || !player().admin) {
+    <form aria-labelledby="access" class="flex flex-col gap-4" [formRoot]="form">
+      <app-text-field label="Motivo" [field]="form.reason" />
+      @if (failure(); as message) {
+        <app-alert>{{ message }}</app-alert>
+      }
+      <button
+        type="submit"
+        class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-muted px-4 font-medium active:translate-y-px enabled:hover:bg-content/5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 lg:self-start"
+        [class.text-danger]="!blocked"
+        [attr.aria-busy]="sending()"
+        [attr.aria-disabled]="sending() || null"
+      >
+        @if (blocked) {
+          {{ sending() ? 'Desbloqueando...' : 'Desbloquear' }}
+        } @else {
+          {{ sending() ? 'Bloqueando...' : 'Bloquear' }}
+        }
+      </button>
+    </form>
+  }
+</section>

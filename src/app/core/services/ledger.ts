@@ -9,23 +9,34 @@ import { environment } from '@env/environment';
 import type { HistoryPage } from '@models/history-page';
 import type { HistoryGroup } from '@models/history-group';
 
-const HISTORY_URL = `${environment.apiUrl}/api/history`;
-
 @Service()
 export class Ledger {
   private readonly http = inject(HttpClient);
 
-  latest(group: () => HistoryGroup): HttpResourceRef<HistoryPage | undefined> {
+  latest(
+    group: () => HistoryGroup,
+    playerId: () => string | undefined,
+  ): HttpResourceRef<HistoryPage | undefined> {
     return httpResource<HistoryPage>(() => ({
-      url: HISTORY_URL,
+      url: this.urlOf(playerId()),
       params: this.groupParams(group()),
     }));
   }
 
-  older(group: HistoryGroup, before: number): Observable<HistoryPage> {
-    return this.http.get<HistoryPage>(HISTORY_URL, {
+  older(
+    group: HistoryGroup,
+    before: number,
+    playerId: string | undefined,
+  ): Observable<HistoryPage> {
+    return this.http.get<HistoryPage>(this.urlOf(playerId), {
       params: { ...this.groupParams(group), before },
     });
+  }
+
+  private urlOf(playerId: string | undefined): string {
+    const owner = playerId === undefined ? '' : `/admin/players/${encodeURIComponent(playerId)}`;
+
+    return `${environment.apiUrl}/api${owner}/history`;
   }
 
   private groupParams(group: HistoryGroup): Record<string, string> {

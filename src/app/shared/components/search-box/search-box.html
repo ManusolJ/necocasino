@@ -1,0 +1,13 @@
+<label class="relative flex items-center">
+  <span class="sr-only">{{ label() }}</span>
+  <ng-icon [svg]="icons.search" size="20" class="pointer-events-none absolute left-4 text-muted" />
+  <input
+    #box
+    type="search"
+    maxlength="50"
+    class="h-10 w-full rounded-lg border border-muted bg-bg pr-4 pl-11 placeholder:text-muted"
+    [value]="text()"
+    [placeholder]="label()"
+    (input)="type(box.value)"
+  />
+</label>
