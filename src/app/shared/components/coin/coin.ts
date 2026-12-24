@@ -2,6 +2,8 @@ import { input, inject, computed, Component, numberAttribute } from '@angular/co
 
 import { ThemeStore } from '@core/services/theme-store';
 
+const LARGEST_SMALL_COIN = 40;
+
 @Component({
   imports: [],
   selector: 'app-coin',
@@ -13,5 +15,9 @@ export class Coin {
 
   readonly size = input(20, { transform: numberAttribute });
 
-  protected readonly src = computed(() => `/coin-${this.themeStore.theme()}.svg`);
+  protected readonly src = computed(() => {
+    const name = this.size() > LARGEST_SMALL_COIN ? 'coin' : 'coin-small';
+
+    return `/${name}-${this.themeStore.theme()}.svg`;
+  });
 }
