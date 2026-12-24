@@ -4,6 +4,7 @@
   "scripts": {
     "lint": "ng lint",
     "test": "ng test",
+    "check": "npm run lint && npm run format:check && tsc -p tsconfig.worker.json && npm test -- --watch=false",
     "build": "ng build",
     "start": "ng serve",
     "format": "prettier --write .",
@@ -17,6 +18,9 @@
   },
   "private": true,
   "packageManager": "npm@12.0.2",
+  "engines": {
+    "node": "^24.15.0"
+  },
   "dependencies": {
     "@angular/common": "^22.2.3",
     "@angular/compiler": "^22.2.3",
@@ -26,7 +30,6 @@
     "@angular/router": "^22.2.3",
     "@ng-icons/core": "^36.1.0",
     "@ng-icons/lucide": "^36.1.0",
-    "@ng-icons/tabler-icons": "^36.1.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
