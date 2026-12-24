@@ -9,7 +9,7 @@ export interface AdminPlayer {
   admin: boolean;
   blocked: boolean;
   createdAt: string;
-  lastLoginAt: string;
+  lastSeenAt: string;
   wallet: Wallet;
   openRounds: AdminOpenRound[];
   actions: AdminAction[];

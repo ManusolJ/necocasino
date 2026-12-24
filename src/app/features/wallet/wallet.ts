@@ -1,5 +1,5 @@
 import { lucideCloudOff } from '@ng-icons/lucide';
-import { effect, inject, signal, computed, Component } from '@angular/core';
+import { effect, inject, signal, computed, DOCUMENT, Component } from '@angular/core';
 
 import { WalletStore } from '@core/services/wallet-store';
 import { SessionStore } from '@core/services/session-store';
@@ -63,6 +63,8 @@ export class Wallet {
   private readonly resetsAt = computed(() => this.wallet()?.exchange.cashOut.resetsAt);
 
   constructor() {
+    const document = inject(DOCUMENT);
+
     this.refresh();
     whenVisible(() => this.refresh());
 
@@ -74,7 +76,11 @@ export class Wallet {
       }
 
       const wait = Math.max(Date.parse(resetsAt) - Date.now(), SHORTEST_WAIT_MS);
-      const timer = setTimeout(() => this.refresh(), wait);
+      const timer = setTimeout(() => {
+        if (document.visibilityState === 'visible') {
+          this.refresh();
+        }
+      }, wait);
 
       onCleanup(() => clearTimeout(timer));
     });

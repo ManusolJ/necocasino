@@ -155,28 +155,36 @@ describe('Leaderboard', () => {
     expect(text()).toContain('Neco');
   });
 
-  it('should start the new week without being asked', async () => {
-    vi.useFakeTimers({
-      now: new Date('2026-12-27T22:59:00Z'),
-      toFake: ['Date', 'setTimeout', 'clearTimeout'],
-    });
-    try {
-      await open('/leaderboard');
-      http.expectOne(BOARD_URL).flush({ ...BOARD, entries: [FIRST] });
-      await Promise.resolve();
-      TestBed.tick();
+  it.each<[DocumentVisibilityState, number]>([
+    ['visible', 1],
+    ['hidden', 0],
+  ])(
+    'should start the new week by itself only where it is seen (%s)',
+    async (visibility, asked) => {
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(visibility);
+      vi.useFakeTimers({
+        now: new Date('2026-12-27T22:59:00Z'),
+        toFake: ['Date', 'setTimeout', 'clearTimeout'],
+      });
+      try {
+        await open('/leaderboard');
+        http.expectOne(BOARD_URL).flush({ ...BOARD, entries: [FIRST] });
+        await Promise.resolve();
+        TestBed.tick();
 
-      vi.advanceTimersByTime(59_000);
-      TestBed.tick();
-      http.expectNone(BOARD_URL);
-      vi.advanceTimersByTime(1000);
-      TestBed.tick();
+        vi.advanceTimersByTime(59_000);
+        TestBed.tick();
+        http.expectNone(BOARD_URL);
+        vi.advanceTimersByTime(1000);
+        TestBed.tick();
 
-      http.expectOne(BOARD_URL);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
+        expect(http.match(BOARD_URL).length).toBe(asked);
+      } finally {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+      }
+    },
+  );
 
   it('should tell a game that does not exist from a ranking that did not load', async () => {
     await open('/leaderboard?game=coin');

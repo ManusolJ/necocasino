@@ -45,7 +45,7 @@ describe('PlayerList', () => {
         avatarUrl: 'data:,',
         chips: 1500,
         blocked: name === 'Tramposo',
-        lastLoginAt: '2026-12-24T18:00:00Z',
+        lastSeenAt: '2026-12-24T18:00:00Z',
       })),
     });
     await harness.fixture.whenStable();

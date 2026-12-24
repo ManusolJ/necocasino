@@ -21,7 +21,7 @@ const PLAYER: AdminPlayer = {
   admin: false,
   blocked: false,
   createdAt: '2026-12-01T00:00:00Z',
-  lastLoginAt: '2026-12-24T18:00:00Z',
+  lastSeenAt: '2026-12-24T18:00:00Z',
   wallet: {
     chips: 1000,
     points: 100,

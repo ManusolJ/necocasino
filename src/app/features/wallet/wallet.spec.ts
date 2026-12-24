@@ -103,6 +103,18 @@ describe('Wallet', () => {
     http.expectOne(WALLET_URL);
   });
 
+  it('should not ask when the limit resets behind another tab, only once the player is back', async () => {
+    visibility = 'hidden';
+    pass(24 * 60 * 60);
+    http.expectNone(WALLET_URL);
+
+    visibility = 'visible';
+    document.dispatchEvent(new Event('visibilitychange'));
+    await readWallet();
+    pass(30);
+    http.expectOne(WALLET_URL);
+  });
+
   it('should say where to look when an exchange ends behind the other tab', async () => {
     const fixture = TestBed.createComponent(Wallet);
     const page: HTMLElement = fixture.nativeElement;

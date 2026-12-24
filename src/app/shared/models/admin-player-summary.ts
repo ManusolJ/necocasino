@@ -4,5 +4,5 @@ export interface AdminPlayerSummary {
   avatarUrl: string;
   chips: number;
   blocked: boolean;
-  lastLoginAt: string;
+  lastSeenAt: string;
 }

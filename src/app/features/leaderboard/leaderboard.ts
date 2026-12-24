@@ -3,7 +3,15 @@ import type { ElementRef } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { lucideTrophy, lucideSearchX, lucideCloudOff } from '@ng-icons/lucide';
-import { inject, effect, computed, Component, viewChild, linkedSignal } from '@angular/core';
+import {
+  inject,
+  effect,
+  computed,
+  DOCUMENT,
+  Component,
+  viewChild,
+  linkedSignal,
+} from '@angular/core';
 
 import { Stats } from '@core/services/stats';
 import { GameCatalog } from '@core/services/game-catalog';
@@ -155,6 +163,8 @@ export class Leaderboard {
   });
 
   constructor() {
+    const document = inject(DOCUMENT);
+
     whenVisible(() => this.reload());
 
     effect((onCleanup) => {
@@ -165,7 +175,11 @@ export class Leaderboard {
       }
 
       const wait = Math.max(Date.parse(resetsAt) - Date.now(), SHORTEST_WAIT_MS);
-      const timer = setTimeout(() => this.board.reload(), wait);
+      const timer = setTimeout(() => {
+        if (document.visibilityState === 'visible') {
+          this.board.reload();
+        }
+      }, wait);
 
       onCleanup(() => clearTimeout(timer));
     });
