@@ -69,7 +69,7 @@
       </a>
     </div>
     <div class="hidden h-34 w-80 shrink-0 overflow-hidden md:block">
-      <app-game-art class="h-45" [kind]="lead.game.kind" />
+      <app-game-art class="h-45" loading="eager" [kind]="lead.game.kind" />
     </div>
   </section>
 } @else if (lead() === undefined) {

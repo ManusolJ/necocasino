@@ -21,6 +21,7 @@ import type { HomeSection } from '@models/home-section';
 
 import { HOME_PAGE_SECTIONS } from '@constants/home-sections';
 
+import { whenVisible } from '@utils/when-visible';
 import { pickHomeLists } from '@utils/pick-home-lists';
 
 import { StateMessage } from '@shared/components/state-message/state-message';
@@ -34,7 +35,6 @@ import { LeadPanel } from './lead-panel/lead-panel';
   templateUrl: './home.html',
   host: {
     class: 'flex flex-col gap-6 lg:gap-8',
-    '(document:visibilitychange)': 'refreshWhenVisible()',
   },
 })
 export class Home {
@@ -88,7 +88,8 @@ export class Home {
   private readonly retried = signal(false);
 
   constructor() {
-    this.refreshWhenVisible();
+    this.refresh();
+    whenVisible(() => this.refresh());
 
     effect(() => {
       if (this.retried() && !this.failed()) {
@@ -113,8 +114,8 @@ export class Home {
     this.walletStore.reload();
   }
 
-  protected refreshWhenVisible(): void {
-    if (document.visibilityState === 'visible' && !this.walletStore.loading()) {
+  private refresh(): void {
+    if (!this.walletStore.loading()) {
       this.walletStore.reload();
     }
   }
@@ -129,7 +130,10 @@ export class Home {
 
         return games.error() ? 'failed' : null;
       },
-      computation: (now, previous) => ({ section, games: now ?? previous?.value.games ?? null }),
+      computation: (now, previous) => ({
+        section,
+        games: now ?? previous?.value.games ?? this.catalog.lastKnown(section.query),
+      }),
     });
 
     return { games, answer };
