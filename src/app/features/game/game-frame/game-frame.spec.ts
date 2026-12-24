@@ -259,6 +259,31 @@ describe('GameFrame', () => {
     expect(needsChips()).toBe(false);
   });
 
+  it('should say the player needs chips before the game has loaded', async () => {
+    await render();
+    await readWallet(99);
+    expect(needsChips()).toBe(false);
+
+    http.expectOne(`${ROUNDS_URL}/open`).flush({ round: null });
+    await settle();
+    expect(needsChips()).toBe(true);
+
+    TestBed.inject(WalletStore).reload();
+    TestBed.tick();
+    expect(needsChips()).toBe(true);
+    await readWallet(100);
+    expect(needsChips()).toBe(false);
+  });
+
+  it('should not say it to a player who left a round open while the game loads', async () => {
+    await render();
+    await readWallet(0);
+    http.expectOne(`${ROUNDS_URL}/open`).flush({ round: STILL_OPEN });
+    await settle();
+
+    expect(needsChips()).toBe(false);
+  });
+
   it('should not say the player needs chips while a round is open', async () => {
     await play();
     await say(OPEN);

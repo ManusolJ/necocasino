@@ -21,12 +21,8 @@
               Mira en tu cartera cómo conseguir más.
             }
           </p>
-          <a
-            routerLink="/wallet"
-            class="flex h-10 items-center gap-1 text-sm font-medium text-accent hover:underline"
-          >
-            Ir a Cartera
-            <ng-icon [svg]="icons.arrowRight" size="16" />
+          <a appButtonLink routerLink="/wallet">
+            {{ gift() ? 'Ir a por mis fichas' : 'Ir a Cartera' }}
           </a>
         </div>
       }
@@ -45,30 +41,32 @@
       @if (canFillScreen) {
         <button
           type="button"
-          class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-medium text-bg active:translate-y-px enabled:hover:bg-accent/90"
+          class="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-muted font-medium transition-colors duration-150 active:translate-y-px enabled:hover:bg-content/5 md:px-4"
           (click)="fillScreen()"
         >
           <ng-icon [svg]="icons.maximize" size="20" />
-          Pantalla completa
+          <span class="sr-only md:not-sr-only">Pantalla completa</span>
         </button>
       }
     </div>
   </section>
-  <app-game-results [kind]="detail.kind" />
-  <section
-    aria-labelledby="how-to-play"
-    class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 md:p-6"
-  >
-    <h2 id="how-to-play" class="text-lg font-semibold">Cómo se juega</h2>
-    <p class="whitespace-pre-line">{{ detail.description }}</p>
-    <p class="flex flex-wrap items-center gap-2 text-sm">
-      <span class="text-muted">Entrada</span>
-      <app-coin />
-      <span class="font-medium tabular-nums">
-        {{ detail.minEntryChips | chips }} - {{ detail.maxEntryChips | chips }} fichas
-      </span>
-    </p>
-  </section>
+  <div class="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
+    <section
+      aria-labelledby="how-to-play"
+      class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 md:p-6"
+    >
+      <h2 id="how-to-play" class="text-lg font-semibold">Cómo se juega</h2>
+      <p class="whitespace-pre-line">{{ detail.description }}</p>
+      <p class="flex flex-wrap items-center gap-2 text-sm">
+        <span class="text-muted">Entrada</span>
+        <app-coin />
+        <span class="font-medium tabular-nums">
+          {{ detail.minEntryChips | chips }} - {{ detail.maxEntryChips | chips }} fichas
+        </span>
+      </p>
+    </section>
+    <app-game-results [kind]="detail.kind" />
+  </div>
 } @else {
   <h1 class="sr-only">Juego</h1>
   @if (unknown()) {

@@ -14,6 +14,7 @@ import {
   viewChild,
   DestroyRef,
   ElementRef,
+  linkedSignal,
 } from '@angular/core';
 
 import { environment } from '@env/environment';
@@ -109,16 +110,30 @@ export class GameFrame {
       : 'loading';
   });
 
-  readonly needsChips = computed(() => {
-    const chips = this.walletStore.chips();
+  private readonly hasNoRound = computed(() => {
+    if (this.status() === 'playing') {
+      return !this.roundOpen();
+    }
 
     return (
-      this.status() === 'playing' &&
-      !this.roundOpen() &&
-      !this.walletStore.loading() &&
-      chips !== null &&
-      chips < this.game().minEntryChips
+      this.status() === 'loading' &&
+      !this.openRound.isLoading() &&
+      this.openRound.hasValue() &&
+      this.openRound.value().round === null
     );
+  });
+
+  readonly needsChips = linkedSignal<{ short: boolean; loading: boolean }, boolean>({
+    source: () => {
+      const chips = this.walletStore.chips();
+
+      return {
+        short: this.hasNoRound() && chips !== null && chips < this.game().minEntryChips,
+        loading: this.walletStore.loading(),
+      };
+    },
+    computation: ({ short, loading }, previous) =>
+      short && (!loading || (previous?.value ?? false)),
   });
 
   protected readonly src = computed(() => {

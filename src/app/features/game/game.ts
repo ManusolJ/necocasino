@@ -1,8 +1,8 @@
 import { NgIcon } from '@ng-icons/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
+import { lucideSearchX, lucideCloudOff, lucideMaximize } from '@ng-icons/lucide';
 import { input, effect, inject, computed, DOCUMENT, Component, viewChild } from '@angular/core';
-import { lucideSearchX, lucideCloudOff, lucideMaximize, lucideArrowRight } from '@ng-icons/lucide';
 
 import { GameCatalog } from '@core/services/game-catalog';
 import { WalletStore } from '@core/services/wallet-store';
@@ -15,13 +15,14 @@ import { describePlayers } from '@utils/describe-players';
 
 import { Coin } from '@shared/components/coin/coin';
 import { ChipsPipe } from '@shared/pipes/chips-pipe';
+import { ButtonLink } from '@shared/directives/button-link';
 import { StateMessage } from '@shared/components/state-message/state-message';
 
 import { GameFrame } from './game-frame/game-frame';
 import { GameResults } from './game-results/game-results';
 
 @Component({
-  imports: [Coin, NgIcon, ChipsPipe, GameFrame, RouterLink, GameResults, StateMessage],
+  imports: [Coin, NgIcon, ButtonLink, ChipsPipe, GameFrame, RouterLink, GameResults, StateMessage],
   selector: 'app-game',
   templateUrl: './game.html',
   host: {
@@ -41,7 +42,6 @@ export class Game {
     searchX: lucideSearchX,
     cloudOff: lucideCloudOff,
     maximize: lucideMaximize,
-    arrowRight: lucideArrowRight,
   };
 
   protected readonly canFillScreen = inject(DOCUMENT).fullscreenEnabled;
