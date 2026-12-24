@@ -32,6 +32,13 @@ const WALLET: Wallet = {
       resetsAt: '2026-12-23T23:00:00Z',
     },
   },
+  dailyGift: {
+    giftChips: 1000,
+    belowChips: 1000,
+    claimed: false,
+    available: false,
+    resetsAt: '2026-12-23T23:00:00Z',
+  },
 };
 
 describe('ExchangeCard', () => {

@@ -85,6 +85,8 @@ export class GameFrame {
 
   private readonly broken = signal(false);
 
+  private readonly roundOpen = signal(false);
+
   protected readonly problem = signal<string | null>(null);
 
   protected readonly result = signal('');
@@ -105,6 +107,18 @@ export class GameFrame {
     return this.unreadable(this.player) || this.unreadable(this.openRound) || this.walletMissing()
       ? 'failed'
       : 'loading';
+  });
+
+  readonly needsChips = computed(() => {
+    const chips = this.walletStore.chips();
+
+    return (
+      this.status() === 'playing' &&
+      !this.roundOpen() &&
+      !this.walletStore.loading() &&
+      chips !== null &&
+      chips < this.game().minEntryChips
+    );
   });
 
   protected readonly src = computed(() => {
@@ -257,12 +271,15 @@ export class GameFrame {
       return;
     }
 
+    const round = this.openRound.value()?.round ?? null;
+
     this.chipsShown = chips;
     this.started.set(true);
+    this.roundOpen.set(round !== null);
     this.send({
       type: 'init',
       game: this.game(),
-      round: this.openRound.value()?.round ?? null,
+      round,
       chips,
       theme: this.themeStore.theme(),
       palette: this.palette(),
@@ -319,7 +336,12 @@ export class GameFrame {
     const settled = round.state === 'settled';
 
     this.chipsShown = chips;
-    this.held = { requestId, chips, result: settled ? describeResult(round) : '' };
+    this.held = {
+      requestId,
+      chips,
+      result: settled ? describeResult(round) : '',
+      roundOpen: !settled,
+    };
 
     if (settled) {
       this.revealTimer = setTimeout(() => this.release(), REVEAL_TIMEOUT_MS);
@@ -333,6 +355,11 @@ export class GameFrame {
   private explain(requestId: string, error: unknown): void {
     const code = apiErrorCode(error);
     const refused = isRefusal(error);
+    const round = apiErrorRound(error);
+
+    this.roundOpen.update((open) =>
+      round ? round.state === 'open' : open || !refused || code === 'round_already_open',
+    );
 
     this.problem.set(
       refused ? (API_ERROR_MESSAGES.get(code ?? '') ?? UNEXPLAINED_REFUSAL) : LOST_ANSWER,
@@ -341,7 +368,7 @@ export class GameFrame {
       type: 'error',
       requestId,
       code: refused && code ? code : 'unavailable',
-      round: apiErrorRound(error),
+      round,
     });
     this.walletStore.resume();
   }
@@ -351,6 +378,7 @@ export class GameFrame {
 
     if (this.held) {
       this.result.set(this.held.result);
+      this.roundOpen.set(this.held.roundOpen);
       this.walletStore.showChips(this.held.chips);
       this.held = null;
     }

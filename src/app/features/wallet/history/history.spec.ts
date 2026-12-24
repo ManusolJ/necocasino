@@ -7,6 +7,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { ExchangeStore } from '@core/services/exchange-store';
+import { DailyGiftStore } from '@core/services/daily-gift-store';
 
 import type { HistoryPage } from '@models/history-page';
 
@@ -101,6 +102,22 @@ describe('History', () => {
     expect(deltas()).toEqual(['+5']);
     click('Cargar más');
     asked('group=rounds&before=5');
+  });
+
+  it('should show a daily gift as soon as it is claimed', async () => {
+    TestBed.inject(DailyGiftStore).claim();
+    http
+      .expectOne((request) => request.url.endsWith('/api/wallet/daily-gift'))
+      .flush({ wallet: {}, entry: {} });
+    fixture.detectChanges();
+    const [gift] = historyOf([10], null).entries;
+    asked('').flush({
+      nextBefore: null,
+      entries: [{ ...gift, kind: 'daily_gift', roundId: null, game: null, gameName: null }],
+    });
+    await fixture.whenStable();
+
+    expect(page.querySelector('li')?.textContent).toContain('Limosna de Neco-Arc');
   });
 
   it('should read the list once more for a movement made while it was loading', async () => {

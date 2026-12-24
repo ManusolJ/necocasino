@@ -3,6 +3,7 @@ import type { ElementRef } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  lucideGift,
   lucideInbox,
   lucideCloudOff,
   lucideArrowUpRight,
@@ -23,6 +24,7 @@ import {
 
 import { Ledger } from '@core/services/ledger';
 import { ExchangeStore } from '@core/services/exchange-store';
+import { DailyGiftStore } from '@core/services/daily-gift-store';
 
 import type { HistoryTab } from '@models/history-tab';
 import type { LedgerKind } from '@models/ledger-kind';
@@ -54,6 +56,8 @@ export class History {
   private readonly ledger = inject(Ledger);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly exchangeStore = inject(ExchangeStore);
+  private readonly dailyGiftStore = inject(DailyGiftStore);
 
   private readonly rows = viewChildren<ElementRef<HTMLLIElement>>('row');
 
@@ -75,6 +79,7 @@ export class History {
   ];
 
   protected readonly icons = {
+    gift: lucideGift,
     buy: lucideArrowDownLeft,
     inbox: lucideInbox,
     cashOut: lucideArrowUpRight,
@@ -110,7 +115,7 @@ export class History {
   });
 
   private readonly stale = linkedSignal<number, boolean>({
-    source: inject(ExchangeStore).endedCount,
+    source: () => this.exchangeStore.endedCount() + this.dailyGiftStore.endedCount(),
     computation: (_, previous) => previous !== undefined,
   });
 
@@ -176,6 +181,10 @@ export class History {
 
     if (entry.kind === 'cash_out') {
       return 'Cambio a puntos';
+    }
+
+    if (entry.kind === 'daily_gift') {
+      return 'Limosna de Neco-Arc';
     }
 
     return entry.gameName ?? 'Juego';

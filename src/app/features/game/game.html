@@ -8,6 +8,29 @@
       class="h-125 overflow-hidden md:h-160 lg:aspect-video lg:h-auto lg:min-h-125 lg:rounded-lg"
       [game]="detail"
     />
+    <div aria-live="polite">
+      @if (needsChips()) {
+        <div
+          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line px-4 py-3 md:px-6 lg:px-1"
+        >
+          <p class="text-sm tabular-nums">
+            No te quedan fichas suficientes para jugar.
+            @if (gift(); as gift) {
+              Neco-Arc te da {{ gift.giftChips | chips }} gratis en tu cartera.
+            } @else {
+              Mira en tu cartera cómo conseguir más.
+            }
+          </p>
+          <a
+            routerLink="/wallet"
+            class="flex h-10 items-center gap-1 text-sm font-medium text-accent hover:underline"
+          >
+            Ir a Cartera
+            <ng-icon [svg]="icons.arrowRight" size="16" />
+          </a>
+        </div>
+      }
+    </div>
     <div class="flex items-center gap-2 px-4 py-3 md:px-6 lg:px-1 lg:pb-0">
       <div class="mr-auto min-w-0">
         <h1 id="game-name" class="text-2xl font-semibold tracking-wide">{{ detail.name }}</h1>

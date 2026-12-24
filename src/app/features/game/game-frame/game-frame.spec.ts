@@ -24,10 +24,12 @@ const MANIFEST_URL = `${environment.gamesUrl}/player/current.json`;
 const GAME = {
   kind: 'coin_toss',
   name: 'Cara o cruz',
+  minEntryChips: 100,
   rules: { payoutMultiplier: 1.95 },
 } as GameDetail;
 
 const WON = { id: 1, state: 'settled', stakedChips: 100, prizeChips: 195 } as Round;
+const LOST = { id: 1, state: 'settled', stakedChips: 100, prizeChips: 0 } as Round;
 const STILL_OPEN = { id: 1, state: 'open', stakedChips: 100, prizeChips: null } as Round;
 
 const OPEN = { type: 'open', requestId: 'a-1', entryChips: 100, input: { call: 'heads' } };
@@ -136,6 +138,10 @@ describe('GameFrame', () => {
     request.error(new ProgressEvent('error'));
   }
 
+  function needsChips(): boolean {
+    return fixture.componentInstance.needsChips();
+  }
+
   function chips(): number | null {
     return TestBed.inject(WalletStore).chips();
   }
@@ -234,6 +240,71 @@ describe('GameFrame', () => {
     await answer((request) => request.flush({ round: STILL_OPEN, chips: 900 }));
 
     expect(chips()).toBe(900);
+  });
+
+  it('should only say the player needs chips once the result and the new balance are known', async () => {
+    await play();
+    await say(OPEN);
+    await answer((request) => request.flush({ round: LOST, chips: 99 }));
+    expect(needsChips()).toBe(false);
+
+    await say({ type: 'revealed', requestId: 'a-1' });
+    expect(needsChips()).toBe(false);
+
+    await readWallet(99);
+    expect(needsChips()).toBe(true);
+
+    TestBed.inject(WalletStore).reload();
+    await readWallet(100);
+    expect(needsChips()).toBe(false);
+  });
+
+  it('should not say the player needs chips while a round is open', async () => {
+    await play();
+    await say(OPEN);
+    await answer((request) => request.flush({ round: STILL_OPEN, chips: 0 }));
+    await readWallet(0);
+    expect(needsChips()).toBe(false);
+
+    await say({ type: 'act', requestId: 'a-2', roundId: 1, seq: 1, action: 'stand', input: {} });
+    http
+      .expectOne(`${environment.apiUrl}/api/rounds/1/actions`)
+      .flush({ error: { code: 'round_settled' }, round: LOST }, CONFLICT);
+    await settle();
+    await readWallet(0);
+
+    expect(needsChips()).toBe(true);
+  });
+
+  it('should not say the player needs chips when a round was left open', async () => {
+    await play(STILL_OPEN);
+    TestBed.inject(WalletStore).reload();
+    await readWallet(0);
+
+    expect(needsChips()).toBe(false);
+  });
+
+  it('should not say the player needs chips when a round may be open after a refusal or a loss', async () => {
+    await play();
+    await say(OPEN);
+    await answer((request) => request.flush({ error: { code: 'round_already_open' } }, CONFLICT));
+    await readWallet(50);
+    expect(needsChips()).toBe(false);
+
+    await say({ ...OPEN, requestId: 'a-2' });
+    await answer((request) => request.flush({ round: LOST, chips: 50 }));
+    await say({ type: 'revealed', requestId: 'a-2' });
+    await readWallet(50);
+    expect(needsChips()).toBe(true);
+
+    await say({ ...OPEN, requestId: 'a-3' });
+    await answer(lose);
+    await pass(1_000);
+    await answer(lose);
+    await pass(1_000);
+    await answer(lose);
+    await readWallet(50);
+    expect(needsChips()).toBe(false);
   });
 
   it('should ask again with the same key when the answer is lost', async () => {

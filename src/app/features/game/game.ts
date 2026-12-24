@@ -1,10 +1,11 @@
 import { NgIcon } from '@ng-icons/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
-import { lucideSearchX, lucideCloudOff, lucideMaximize } from '@ng-icons/lucide';
 import { input, effect, inject, computed, DOCUMENT, Component, viewChild } from '@angular/core';
+import { lucideSearchX, lucideCloudOff, lucideMaximize, lucideArrowRight } from '@ng-icons/lucide';
 
 import { GameCatalog } from '@core/services/game-catalog';
+import { WalletStore } from '@core/services/wallet-store';
 
 import { RISK_LABELS } from '@constants/risk-labels';
 import { GAME_TYPE_LABELS } from '@constants/game-type-labels';
@@ -22,12 +23,16 @@ import { GameFrame } from './game-frame/game-frame';
   imports: [Coin, NgIcon, ChipsPipe, GameFrame, RouterLink, StateMessage],
   selector: 'app-game',
   templateUrl: './game.html',
-  host: { class: 'flex flex-col gap-6 lg:gap-8' },
+  host: {
+    class: 'flex flex-col gap-6 lg:gap-8',
+    '(document:visibilitychange)': 'refreshWhenVisible()',
+  },
 })
 export class Game {
   private readonly title = inject(Title);
   private readonly router = inject(Router);
   private readonly catalog = inject(GameCatalog);
+  private readonly walletStore = inject(WalletStore);
 
   readonly kind = input.required<string>();
 
@@ -35,6 +40,7 @@ export class Game {
     searchX: lucideSearchX,
     cloudOff: lucideCloudOff,
     maximize: lucideMaximize,
+    arrowRight: lucideArrowRight,
   };
 
   protected readonly canFillScreen = inject(DOCUMENT).fullscreenEnabled;
@@ -55,12 +61,26 @@ export class Game {
 
   private readonly frame = viewChild(GameFrame);
 
+  protected readonly needsChips = computed(() => this.frame()?.needsChips() ?? false);
+
+  protected readonly gift = computed(() => {
+    const gift = this.walletStore.wallet()?.dailyGift;
+
+    return gift?.available ? gift : null;
+  });
+
   constructor() {
     effect(() => {
       if (this.game.hasValue()) {
         this.title.setTitle(`${this.game.value().name} - Necocasino`);
       }
     });
+  }
+
+  protected refreshWhenVisible(): void {
+    if (document.visibilityState === 'visible' && this.walletStore.wallet()) {
+      this.walletStore.reload();
+    }
   }
 
   protected fillScreen(): void {

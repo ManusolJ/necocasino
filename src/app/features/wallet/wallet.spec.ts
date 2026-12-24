@@ -19,6 +19,7 @@ const ONE_MINUTE_LEFT = {
   chips: 0,
   points: 0,
   exchange: { cashOut: { limitPoints: 100, usedPoints: 100, resetsAt: '2026-12-23T23:00:00Z' } },
+  dailyGift: { giftChips: 1000, belowChips: 1000, claimed: true, resetsAt: '2026-12-23T23:00:00Z' },
 };
 
 describe('Wallet', () => {

@@ -13,11 +13,12 @@ import { StateMessage } from '@shared/components/state-message/state-message';
 
 import { History } from './history/history';
 import { ExchangeCard } from './exchange-card/exchange-card';
+import { DailyGiftCard } from './daily-gift-card/daily-gift-card';
 
 const SHORTEST_WAIT_MS = 30_000;
 
 @Component({
-  imports: [Alert, History, ChipsPipe, PluralPipe, ExchangeCard, StateMessage],
+  imports: [Alert, History, ChipsPipe, PluralPipe, ExchangeCard, StateMessage, DailyGiftCard],
   selector: 'app-wallet',
   templateUrl: './wallet.html',
   host: {
