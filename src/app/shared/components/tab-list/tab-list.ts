@@ -24,9 +24,14 @@ export class TabList<T extends string> {
   private readonly tabs = viewChildren<ElementRef<HTMLButtonElement>>('tab');
 
   protected move(event: Event, step: number): void {
+    const index = this.options().findIndex(({ value }) => value === this.value());
+
+    this.pick(event, index + step);
+  }
+
+  protected pick(event: Event, index: number): void {
     const options = this.options();
-    const index = options.findIndex(({ value }) => value === this.value());
-    const next = (index + step + options.length) % options.length;
+    const next = (index + options.length) % options.length;
 
     event.preventDefault();
     this.picked.emit(options[next].value);

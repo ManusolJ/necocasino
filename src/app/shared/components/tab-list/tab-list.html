@@ -12,6 +12,8 @@
       [tabIndex]="active ? 0 : -1"
       [class]="active ? 'border-accent' : 'border-transparent text-muted hover:text-content'"
       (click)="picked.emit(option.value)"
+      (keydown.home)="pick($event, 0)"
+      (keydown.end)="pick($event, -1)"
       (keydown.arrowRight)="move($event, 1)"
       (keydown.arrowLeft)="move($event, -1)"
     >
