@@ -31,6 +31,7 @@ import type { GameForm } from '@models/game-form';
 import type { GameRisk } from '@models/game-risk';
 import type { GameType } from '@models/game-type';
 import type { AdminGame } from '@models/admin-game';
+import type { UnsavedPage } from '@models/unsaved-page';
 
 import { NEW_GAME } from '@constants/new-game';
 import { RISK_LABELS } from '@constants/risk-labels';
@@ -44,6 +45,7 @@ import { apiErrorCode } from '@utils/api-error-code';
 import { parseWholeNumber } from '@utils/parse-whole-number';
 
 import { Alert } from '@shared/components/alert/alert';
+import { Switch } from '@shared/components/switch/switch';
 import { StateMessage } from '@shared/components/state-message/state-message';
 
 import { TextField } from './text-field/text-field';
@@ -54,12 +56,15 @@ const MAX_ENTRY_CHIPS = 1_000_000;
 const NOT_SAVED = 'No se pudo guardar. Vuelve a intentarlo.';
 
 @Component({
-  imports: [Alert, NgIcon, FormRoot, FormField, TextField, RouterLink, StateMessage],
+  imports: [Alert, NgIcon, Switch, FormRoot, FormField, TextField, RouterLink, StateMessage],
   selector: 'app-game-editor',
   templateUrl: './game-editor.html',
-  host: { class: 'flex flex-col gap-6 lg:gap-8' },
+  host: {
+    class: 'flex flex-col gap-6 lg:gap-8',
+    '(window:beforeunload)': 'warnBeforeUnload($event)',
+  },
 })
-export class GameEditor {
+export class GameEditor implements UnsavedPage {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly catalog = inject(AdminCatalog);
@@ -158,6 +163,8 @@ export class GameEditor {
 
   protected readonly sending = computed(() => this.form().submitting());
 
+  readonly unsaved = computed(() => this.form().dirty());
+
   protected readonly failure = linkedSignal<string, string | null>({
     source: this.kind,
     computation: () => null,
@@ -177,13 +184,15 @@ export class GameEditor {
       : 'Guardado. Los jugadores ya pueden verlo.';
   });
 
-  protected toggle(field: FieldTree<boolean>): void {
-    if (this.sending()) {
-      return;
-    }
-
-    field().value.update((on) => !on);
+  protected change(field: FieldTree<boolean>, on: boolean): void {
+    field().value.set(on);
     field().markAsDirty();
+  }
+
+  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.unsaved()) {
+      event.preventDefault();
+    }
   }
 
   protected goToList(): void {

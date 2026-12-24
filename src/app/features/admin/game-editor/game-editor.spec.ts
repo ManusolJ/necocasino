@@ -221,6 +221,16 @@ describe('GameEditor', () => {
     expect(page.querySelector('[role=alert]')).toBeNull();
   });
 
+  it('should warn before the tab closes only while there is something to lose', async () => {
+    const warns = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    await open('dice');
+    expect(warns()).toBe(false);
+
+    await fill('Nombre', 'Otro');
+
+    expect(warns()).toBe(true);
+  });
+
   it('should not offer a form for a game without rules', async () => {
     await open('roulette');
 

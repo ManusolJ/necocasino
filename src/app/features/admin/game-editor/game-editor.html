@@ -66,44 +66,24 @@
       <app-text-field label="Jugadores, máximo" [numeric]="true" [field]="form.maxPlayers" />
     </div>
     <div class="flex flex-col gap-3">
-      <button
-        type="button"
-        role="switch"
-        class="group flex min-h-10 items-center gap-3 text-left aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-        [attr.aria-checked]="form.featured().value()"
-        [attr.aria-disabled]="sending() || null"
-        (click)="toggle(form.featured)"
+      <app-switch
+        [checked]="form.featured().value()"
+        [pending]="sending()"
+        (toggled)="change(form.featured, $event)"
       >
-        <span
-          class="flex h-6 w-11 shrink-0 items-center rounded-full border border-muted p-0.5 transition-colors duration-150 group-aria-checked:justify-end group-aria-checked:border-accent group-aria-checked:bg-accent"
-        >
-          <span class="size-4.5 rounded-full bg-muted group-aria-checked:bg-bg"></span>
-        </span>
-        <span>
-          Destacado
-          <span class="block text-sm text-muted">Sale entre los juegos destacados de Inicio.</span>
-        </span>
-      </button>
-      <button
-        type="button"
-        role="switch"
-        class="group flex min-h-10 items-center gap-3 text-left aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-        [attr.aria-checked]="form.hidden().value()"
-        [attr.aria-disabled]="sending() || null"
-        (click)="toggle(form.hidden)"
+        Destacado
+        <span class="block text-sm text-muted">Sale entre los juegos destacados de Inicio.</span>
+      </app-switch>
+      <app-switch
+        [checked]="form.hidden().value()"
+        [pending]="sending()"
+        (toggled)="change(form.hidden, $event)"
       >
-        <span
-          class="flex h-6 w-11 shrink-0 items-center rounded-full border border-muted p-0.5 transition-colors duration-150 group-aria-checked:justify-end group-aria-checked:border-accent group-aria-checked:bg-accent"
-        >
-          <span class="size-4.5 rounded-full bg-muted group-aria-checked:bg-bg"></span>
+        Oculto
+        <span class="block text-sm text-muted">
+          Los jugadores no lo ven. Tú puedes abrirlo y probarlo.
         </span>
-        <span>
-          Oculto
-          <span class="block text-sm text-muted"
-            >Los jugadores no lo ven. Tú puedes abrirlo y probarlo.</span
-          >
-        </span>
-      </button>
+      </app-switch>
     </div>
     <div #outcome class="flex flex-col gap-3 lg:scroll-mb-2">
       @if (failure(); as message) {
@@ -119,7 +99,7 @@
           {{ sending() ? 'Guardando...' : 'Guardar' }}
         </button>
         <p class="text-sm text-success" aria-live="polite">{{ receipt() }}</p>
-        @if (game() && !form().dirty()) {
+        @if (game() && !unsaved()) {
           <a
             class="flex h-10 items-center gap-1 self-start text-sm font-medium text-accent hover:underline lg:ml-auto"
             [routerLink]="['/games', kind()]"
