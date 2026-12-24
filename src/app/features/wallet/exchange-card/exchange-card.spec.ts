@@ -211,7 +211,9 @@ describe('ExchangeCard', () => {
     page.querySelector<HTMLButtonElement>('button[type=button]')?.click();
     await fixture.whenStable();
 
-    expect(page.textContent).toContain('Cuesta 2.250 fichas. Hoy puedes cambiar 15 puntos más.');
+    expect(page.textContent?.replace(/\s+/g, ' ')).toContain(
+      'Cuesta 2.250 fichas. Hoy puedes cambiar 15 puntos más.',
+    );
   });
 
   it('should close the exchange to an excluded player', async () => {

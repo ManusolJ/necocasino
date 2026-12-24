@@ -1,14 +1,17 @@
 import { lucideCloudOff } from '@ng-icons/lucide';
-import { effect, inject, computed, Component } from '@angular/core';
+import { effect, inject, signal, computed, Component } from '@angular/core';
 
 import { WalletStore } from '@core/services/wallet-store';
 import { SessionStore } from '@core/services/session-store';
+import { ExchangeStore } from '@core/services/exchange-store';
 
-import { formatTime } from '@utils/format-moment';
+import type { Option } from '@models/option';
+import type { ExchangeKind } from '@models/exchange-kind';
 
+import { Coin } from '@shared/components/coin/coin';
 import { ChipsPipe } from '@shared/pipes/chips-pipe';
-import { PluralPipe } from '@shared/pipes/plural-pipe';
 import { Alert } from '@shared/components/alert/alert';
+import { TabList } from '@shared/components/tab-list/tab-list';
 import { StateMessage } from '@shared/components/state-message/state-message';
 
 import { History } from './history/history';
@@ -18,7 +21,7 @@ import { DailyGiftCard } from './daily-gift-card/daily-gift-card';
 const SHORTEST_WAIT_MS = 30_000;
 
 @Component({
-  imports: [Alert, History, ChipsPipe, PluralPipe, ExchangeCard, StateMessage, DailyGiftCard],
+  imports: [Coin, Alert, History, TabList, ChipsPipe, ExchangeCard, StateMessage, DailyGiftCard],
   selector: 'app-wallet',
   templateUrl: './wallet.html',
   host: {
@@ -28,6 +31,7 @@ const SHORTEST_WAIT_MS = 30_000;
 })
 export class Wallet {
   private readonly walletStore = inject(WalletStore);
+  private readonly exchangeStore = inject(ExchangeStore);
 
   protected readonly icons = { cloudOff: lucideCloudOff };
 
@@ -37,19 +41,25 @@ export class Wallet {
 
   protected readonly loading = this.walletStore.loading;
 
-  protected readonly usedPercent = computed(() => {
-    const cashOut = this.wallet()?.exchange.cashOut;
+  protected readonly exchanges: readonly Option<ExchangeKind>[] = [
+    {
+      name: 'Comprar fichas',
+      value: 'buy',
+    },
+    {
+      name: 'Cambiar a puntos',
+      value: 'cash_out',
+    },
+  ];
 
-    return cashOut ? (100 * cashOut.usedPoints) / cashOut.limitPoints : 0;
-  });
+  protected readonly exchange = signal(this.unfinishedExchange());
+
+  protected readonly outcomeElsewhere = computed(
+    () =>
+      this.exchanges.find(({ value }) => value !== this.exchange() && this.hasOutcome(value))?.name,
+  );
 
   private readonly resetsAt = computed(() => this.wallet()?.exchange.cashOut.resetsAt);
-
-  protected readonly resetTime = computed(() => {
-    const resetsAt = this.resetsAt();
-
-    return resetsAt ? formatTime(resetsAt) : '';
-  });
 
   constructor() {
     this.refresh();
@@ -68,6 +78,11 @@ export class Wallet {
     });
   }
 
+  protected showExchange(kind: ExchangeKind): void {
+    this.exchangeStore.acknowledge(this.exchange());
+    this.exchange.set(kind);
+  }
+
   protected refreshWhenVisible(): void {
     if (document.visibilityState === 'visible') {
       this.refresh();
@@ -82,5 +97,18 @@ export class Wallet {
     if (this.wallet()) {
       this.walletStore.reload();
     }
+  }
+
+  private unfinishedExchange(): ExchangeKind {
+    const isUnfinished = (kind: ExchangeKind) =>
+      this.exchangeStore.state(kind).sending !== null || this.hasOutcome(kind);
+
+    return isUnfinished('cash_out') && !isUnfinished('buy') ? 'cash_out' : 'buy';
+  }
+
+  private hasOutcome(kind: ExchangeKind): boolean {
+    const { lost, receipt, refusal, sending } = this.exchangeStore.state(kind);
+
+    return sending === null && (lost.length > 0 || receipt !== null || refusal !== null);
   }
 }

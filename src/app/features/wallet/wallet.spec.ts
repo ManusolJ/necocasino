@@ -60,6 +60,12 @@ describe('Wallet', () => {
     return answer((request) => request.flush(ONE_MINUTE_LEFT));
   }
 
+  function tab(page: HTMLElement, name: string): HTMLButtonElement {
+    const tabs = [...page.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+
+    return tabs.find((button) => button.textContent?.trim() === name) as HTMLButtonElement;
+  }
+
   function pass(seconds: number): void {
     vi.advanceTimersByTime(seconds * 1000);
     TestBed.tick();
@@ -95,6 +101,38 @@ describe('Wallet', () => {
     await answer((request) => request.error(new ProgressEvent('error')));
     pass(30);
     http.expectOne(WALLET_URL);
+  });
+
+  it('should say where to look when an exchange ends behind the other tab', async () => {
+    const fixture = TestBed.createComponent(Wallet);
+    const page: HTMLElement = fixture.nativeElement;
+    const notice = 'Mira cómo ha ido tu último cambio en «Comprar fichas».';
+    await readWallet();
+    fixture.detectChanges();
+    TestBed.inject(ExchangeStore).send('buy', 1);
+
+    tab(page, 'Cambiar a puntos').click();
+    fixture.detectChanges();
+    expect(page.textContent).not.toContain(notice);
+    http.expectOne(`${WALLET_URL}/buy`).error(new ProgressEvent('error'));
+    fixture.detectChanges();
+    expect(page.textContent).toContain(notice);
+
+    tab(page, 'Comprar fichas').click();
+    fixture.detectChanges();
+    expect(page.textContent).not.toContain(notice);
+  });
+
+  it('should open on the exchange that ended while the player was away', async () => {
+    TestBed.inject(ExchangeStore).send('cash_out', 1);
+    http
+      .expectOne(`${WALLET_URL}/cash-out`)
+      .flush({ wallet: ONE_MINUTE_LEFT, entry: { chipsDelta: -150, pointsDelta: 1 } });
+
+    const fixture = TestBed.createComponent(Wallet);
+    fixture.detectChanges();
+
+    expect(tab(fixture.nativeElement, 'Cambiar a puntos').ariaSelected).toBe('true');
   });
 
   it('should read the movements again after an exchange', async () => {

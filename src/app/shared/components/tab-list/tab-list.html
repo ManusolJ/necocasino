@@ -1,0 +1,21 @@
+<div role="tablist" class="flex border-b border-line" [attr.aria-label]="label()">
+  @for (option of options(); track option.value) {
+    @let active = option.value === value();
+    <button
+      #tab
+      type="button"
+      role="tab"
+      class="-mb-px h-10 border-b-2 px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150"
+      [id]="panel() + '-' + option.value"
+      [attr.aria-controls]="panel()"
+      [attr.aria-selected]="active"
+      [tabIndex]="active ? 0 : -1"
+      [class]="active ? 'border-accent' : 'border-transparent text-muted hover:text-content'"
+      (click)="picked.emit(option.value)"
+      (keydown.arrowRight)="move($event, 1)"
+      (keydown.arrowLeft)="move($event, -1)"
+    >
+      {{ option.name }}
+    </button>
+  }
+</div>

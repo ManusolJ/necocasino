@@ -4,6 +4,7 @@ import { NgIcon } from '@ng-icons/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   lucideGift,
+  lucideDices,
   lucideInbox,
   lucideCloudOff,
   lucideArrowUpRight,
@@ -26,19 +27,22 @@ import { Ledger } from '@core/services/ledger';
 import { ExchangeStore } from '@core/services/exchange-store';
 import { DailyGiftStore } from '@core/services/daily-gift-store';
 
-import type { HistoryTab } from '@models/history-tab';
+import type { Option } from '@models/option';
+import type { HistoryDay } from '@models/history-day';
 import type { LedgerKind } from '@models/ledger-kind';
 import type { HistoryPage } from '@models/history-page';
 import type { LedgerEntry } from '@models/ledger-entry';
 import type { HistoryGroup } from '@models/history-group';
 
-import { formatMoment } from '@utils/format-moment';
+import { formatDay, formatTime } from '@utils/format-moment';
 
 import { Coin } from '@shared/components/coin/coin';
 import { DeltaPipe } from '@shared/pipes/delta-pipe';
 import { PluralPipe } from '@shared/pipes/plural-pipe';
 import { Alert } from '@shared/components/alert/alert';
+import { TabList } from '@shared/components/tab-list/tab-list';
 import { StateMessage } from '@shared/components/state-message/state-message';
+import { RowPlaceholders } from '@shared/components/row-placeholders/row-placeholders';
 
 const ROUND_LABELS: Partial<Record<LedgerKind, string>> = {
   round_charge: 'Apuesta',
@@ -47,7 +51,7 @@ const ROUND_LABELS: Partial<Record<LedgerKind, string>> = {
 };
 
 @Component({
-  imports: [Coin, Alert, NgIcon, DeltaPipe, PluralPipe, StateMessage],
+  imports: [Coin, Alert, NgIcon, TabList, DeltaPipe, PluralPipe, StateMessage, RowPlaceholders],
   selector: 'app-history',
   templateUrl: './history.html',
   host: { class: 'flex' },
@@ -61,24 +65,23 @@ export class History {
 
   private readonly rows = viewChildren<ElementRef<HTMLLIElement>>('row');
 
-  private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
-
-  protected readonly tabs: readonly HistoryTab[] = [
+  protected readonly tabs: readonly Option<HistoryGroup>[] = [
     {
       name: 'Todo',
-      group: 'all',
+      value: 'all',
     },
     {
       name: 'Cambios',
-      group: 'exchanges',
+      value: 'exchanges',
     },
     {
       name: 'Apuestas',
-      group: 'rounds',
+      value: 'rounds',
     },
   ];
 
   protected readonly icons = {
+    bet: lucideDices,
     gift: lucideGift,
     buy: lucideArrowDownLeft,
     inbox: lucideInbox,
@@ -101,6 +104,24 @@ export class History {
   });
 
   protected readonly entries = computed(() => this.pages().flatMap((page) => page.entries));
+
+  protected readonly days = computed(() => {
+    const now = new Date();
+    const days: HistoryDay[] = [];
+
+    for (const entry of this.entries()) {
+      const name = formatDay(entry.createdAt, now);
+      const last = days.at(-1);
+
+      if (last?.name === name) {
+        last.entries.push(entry);
+      } else {
+        days.push({ name, entries: [entry] });
+      }
+    }
+
+    return days;
+  });
 
   protected readonly nextBefore = computed(() => this.pages().at(-1)?.nextBefore ?? null);
 
@@ -130,15 +151,6 @@ export class History {
 
   protected reload(): void {
     this.stale.set(true);
-  }
-
-  protected moveTab(event: Event, step: number): void {
-    const index = this.tabs.findIndex((tab) => tab.group === this.group());
-    const next = (index + step + this.tabs.length) % this.tabs.length;
-
-    event.preventDefault();
-    this.group.set(this.tabs[next].group);
-    this.tabButtons()[next].nativeElement.focus();
   }
 
   protected loadMore(before: number): void {
@@ -192,8 +204,8 @@ export class History {
 
   protected detail(entry: LedgerEntry): string {
     const label = ROUND_LABELS[entry.kind];
-    const moment = formatMoment(entry.createdAt, new Date());
+    const time = formatTime(entry.createdAt);
 
-    return label ? `${label} - ${moment}` : moment;
+    return label ? `${label} - ${time}` : time;
   }
 }

@@ -15,10 +15,11 @@ export function formatTime(instant: string): string {
 }
 
 export function formatMoment(instant: string, now: Date): string {
-  return `${dayName(new Date(instant), now)}, ${formatTime(instant)}`;
+  return `${formatDay(instant, now)}, ${formatTime(instant)}`;
 }
 
-function dayName(date: Date, now: Date): string {
+export function formatDay(instant: string, now: Date): string {
+  const date = new Date(instant);
   const daysAgo = Math.round((startOfDay(now) - startOfDay(date)) / DAY_MS);
 
   if (daysAgo === 0) {

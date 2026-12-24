@@ -1,64 +1,85 @@
 <h1 class="text-2xl font-semibold tracking-wide">Cartera</h1>
-@if (wallet(); as wallet) {
-  @let cashOut = wallet.exchange.cashOut;
-  <div class="flex flex-wrap gap-x-4 gap-y-6 lg:gap-8">
-    <section
-      class="flex min-w-min flex-1 flex-col gap-1 rounded-xl border border-line bg-surface p-4 md:p-6"
-    >
-      <h2 class="text-sm font-medium text-muted">Fichas</h2>
-      <p class="text-2xl font-bold whitespace-nowrap tabular-nums lg:text-4xl">
-        {{ wallet.chips | chips }}
-      </p>
-      <p class="hidden text-sm text-muted lg:block">Las mismas en todos los servidores</p>
-    </section>
-    <section
-      class="flex min-w-min flex-1 flex-col gap-1 rounded-xl border border-line bg-surface p-4 md:p-6"
-    >
-      <h2 class="text-sm font-medium text-muted">Puntos</h2>
-      <p class="text-2xl font-bold whitespace-nowrap tabular-nums lg:text-4xl">
-        {{ wallet.points | chips }}
-      </p>
-      @if (me(); as me) {
-        <p class="hidden text-sm text-muted lg:block">En {{ me.guild.name }}</p>
-      }
-    </section>
-    <section
-      class="flex w-full flex-col gap-2 rounded-xl border border-line bg-surface p-4 md:p-6 lg:w-auto lg:flex-1"
-    >
-      <h2 class="text-sm font-medium text-muted">Cambiado hoy</h2>
-      <p class="text-lg font-semibold tabular-nums">
-        {{ cashOut.usedPoints | chips }} de {{ cashOut.limitPoints | chips }}
-        {{ cashOut.limitPoints | plural: 'punto' : 'puntos' }}
-      </p>
-      <div class="h-2 overflow-hidden rounded-full bg-line">
-        <div class="h-full bg-accent" [style.width.%]="usedPercent()"></div>
+<div class="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+  @if (wallet(); as wallet) {
+    <div class="flex min-w-0 flex-col gap-6">
+      <div class="flex flex-col gap-4 rounded-xl border border-line bg-felt p-4 md:p-6">
+        <div class="flex flex-wrap justify-between gap-x-6 gap-y-4">
+          <section aria-labelledby="chips" class="flex flex-col gap-1">
+            <h2 id="chips" class="text-sm font-medium text-muted">Fichas</h2>
+            <p class="flex items-center gap-3 text-4xl font-bold tabular-nums">
+              <app-coin size="40" />
+              {{ wallet.chips | chips }}
+            </p>
+            <p class="hidden text-sm text-muted md:block">Las mismas en todos los servidores</p>
+          </section>
+          <section aria-labelledby="points" class="flex min-w-0 flex-col gap-1">
+            <h2 id="points" class="text-sm font-medium text-muted">Puntos</h2>
+            <p class="flex min-h-10 items-center text-2xl font-bold tabular-nums">
+              {{ wallet.points | chips }}
+            </p>
+            @if (me(); as me) {
+              <p class="hidden truncate text-sm text-muted md:block">En {{ me.guild.name }}</p>
+            }
+          </section>
+        </div>
+        <app-daily-gift-card class="border-t border-line pt-4" [wallet]="wallet" />
       </div>
-      <p class="text-sm text-muted">Se reinicia a las {{ resetTime() }}</p>
-    </section>
-  </div>
-  @if (wallet.exchange.excluded) {
-    <app-alert tone="info">
-      Estás excluido de las actividades del bot, así que no puedes comprar fichas ni cambiarlas a
-      puntos. Sí puedes jugar con las que tienes. Habla con un admin si crees que es un error.
-    </app-alert>
+      <section
+        aria-labelledby="exchange"
+        class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 md:p-6"
+      >
+        <h2 id="exchange" class="text-lg font-semibold">Cambio</h2>
+        @if (wallet.exchange.excluded) {
+          <app-alert tone="info">
+            Estás excluido de las actividades del bot, así que no puedes comprar fichas ni
+            cambiarlas a puntos. Sí puedes jugar con las que tienes. Habla con un admin si crees que
+            es un error.
+          </app-alert>
+        }
+        <app-tab-list
+          label="Cambio"
+          panel="exchange-panel"
+          [options]="exchanges"
+          [value]="exchange()"
+          (picked)="showExchange($event)"
+        />
+        <div>
+          <div aria-live="polite">
+            @if (outcomeElsewhere(); as name) {
+              <p class="pb-3 text-sm">Mira cómo ha ido tu último cambio en «{{ name }}».</p>
+            }
+          </div>
+          <div
+            id="exchange-panel"
+            role="tabpanel"
+            [attr.aria-labelledby]="'exchange-panel-' + exchange()"
+          >
+            @for (option of exchanges; track option.value) {
+              <app-exchange-card
+                [kind]="option.value"
+                [wallet]="wallet"
+                [hidden]="option.value !== exchange()"
+              />
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+  } @else if (loading()) {
+    <div class="flex min-w-0 flex-col gap-6">
+      <p class="sr-only">Cargando tu cartera...</p>
+      <div aria-hidden="true" class="h-50 rounded-xl border border-line bg-felt md:h-56"></div>
+      <div aria-hidden="true" class="h-64 rounded-xl border border-line bg-surface"></div>
+    </div>
+  } @else {
+    <app-state-message
+      action="Reintentar"
+      class="rounded-xl border border-line bg-surface"
+      [icon]="icons.cloudOff"
+      (acted)="reload()"
+    >
+      No se pudo cargar tu cartera.
+    </app-state-message>
   }
-  <app-daily-gift-card [wallet]="wallet" />
-  <div class="grid gap-6 lg:grid-cols-2 lg:gap-8">
-    <app-exchange-card kind="buy" [wallet]="wallet" />
-    <app-exchange-card kind="cash_out" [wallet]="wallet" />
-  </div>
-} @else if (loading()) {
-  <app-state-message class="rounded-xl border border-line bg-surface">
-    Cargando tu cartera...
-  </app-state-message>
-} @else {
-  <app-state-message
-    action="Reintentar"
-    class="rounded-xl border border-line bg-surface"
-    [icon]="icons.cloudOff"
-    (acted)="reload()"
-  >
-    No se pudo cargar tu cartera.
-  </app-state-message>
-}
-<app-history />
+  <app-history class="min-w-0" />
+</div>

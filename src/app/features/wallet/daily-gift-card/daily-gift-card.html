@@ -1,9 +1,8 @@
 @let gift = wallet().dailyGift;
-<section
-  aria-labelledby="daily-gift"
-  class="flex w-full flex-col gap-3 rounded-xl border border-line bg-surface p-4 md:p-6"
->
-  <h2 id="daily-gift" class="text-lg font-semibold">La limosna de Neco-Arc</h2>
+<section aria-labelledby="daily-gift" class="flex w-full flex-col gap-3">
+  <h2 id="daily-gift" [class]="offered() ? 'text-lg font-semibold' : 'text-sm font-medium'">
+    La limosna de Neco-Arc
+  </h2>
   <p
     class="text-sm tabular-nums"
     [class]="receipt() ? 'text-success' : 'text-muted'"
@@ -24,13 +23,15 @@
   @if (failure(); as message) {
     <app-alert>{{ message }}</app-alert>
   }
-  <button
-    type="button"
-    class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-medium text-bg not-aria-disabled:hover:bg-accent/90 not-aria-disabled:active:translate-y-px aria-disabled:cursor-not-allowed aria-disabled:opacity-50 lg:self-start"
-    [attr.aria-busy]="sending()"
-    [attr.aria-disabled]="sending() || !gift.available || null"
-    (click)="claim()"
-  >
-    {{ sending() ? 'Reclamando...' : 'Reclamar fichas' }}
-  </button>
+  @if (offered()) {
+    <button
+      type="button"
+      class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-medium text-bg not-aria-disabled:hover:bg-accent/90 not-aria-disabled:active:translate-y-px aria-disabled:cursor-not-allowed aria-disabled:opacity-50 lg:self-start"
+      [attr.aria-busy]="sending()"
+      [attr.aria-disabled]="sending() || !gift.available || null"
+      (click)="claim()"
+    >
+      {{ sending() ? 'Reclamando...' : 'Reclamar fichas' }}
+    </button>
+  }
 </section>

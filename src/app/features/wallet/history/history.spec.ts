@@ -81,6 +81,33 @@ describe('History', () => {
     expect(page.querySelector('li')?.textContent).toContain('Premio - ');
   });
 
+  it('should put the movements of one day under one heading, also across pages', async () => {
+    click('Cargar más');
+    const older = historyOf([7, 6], null);
+    older.entries[1].createdAt = '2026-12-21T18:05:00Z';
+    asked('before=8').flush(older);
+    await fixture.whenStable();
+
+    const lists = [...page.querySelectorAll('ul')].map((list) => list.children.length);
+    expect(lists).toEqual([3, 1]);
+    expect(page.querySelectorAll('h3').length).toBe(2);
+  });
+
+  it('should change tab with the arrow keys', () => {
+    const press = (key: string) => {
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      fixture.detectChanges();
+
+      return document.activeElement;
+    };
+    page.querySelector<HTMLElement>('[role=tab]')?.focus();
+
+    expect(press('ArrowLeft')?.textContent).toContain('Apuestas');
+    asked('group=rounds');
+    expect(document.activeElement?.getAttribute('aria-selected')).toBe('true');
+    expect(press('ArrowRight')?.textContent).toContain('Todo');
+  });
+
   it('should add older movements until there are no more', async () => {
     click('Cargar más');
     await answer('before=8', [7], null);

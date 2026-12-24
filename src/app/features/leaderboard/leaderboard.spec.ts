@@ -106,8 +106,11 @@ describe('Leaderboard', () => {
   it.each([
     [null, 'Todavía no has jugado esta semana.'],
     [{ rank: null, wins: 10, losses: 9, stakedChips: 100 }, 'Te falta 1 partida para entrar'],
-    [{ rank: 14, wins: 10, losses: 30, stakedChips: 100 }, 'Vas en el puesto 14, con un 25 %'],
-  ])('should tell a player who is not on the list where they stand', async (me, message) => {
+    [
+      { rank: 14, wins: 10, losses: 30, stakedChips: 100 },
+      'Puesto 14 25 % de victorias, 10 de 40 partidas',
+    ],
+  ])('should tell the player where they stand', async (me, message) => {
     await open('/leaderboard');
 
     await answer('', { me });
@@ -115,7 +118,7 @@ describe('Leaderboard', () => {
     expect(text()).toContain(message);
   });
 
-  it('should mark the player on the list instead of repeating them under it', async () => {
+  it('should mark the player on the list', async () => {
     await open('/leaderboard');
 
     await answer('', {
@@ -124,7 +127,7 @@ describe('Leaderboard', () => {
     });
 
     expect(page.querySelector('[aria-current]')?.textContent).toContain('Tú');
-    expect(text()).not.toContain('Vas en el puesto');
+    expect(text()).toContain('Puesto 1 62 % de victorias');
   });
 
   it('should read the ranking again when the player comes back to the tab', async () => {

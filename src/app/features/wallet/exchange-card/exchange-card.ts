@@ -18,6 +18,7 @@ import type { ExchangeKind } from '@models/exchange-kind';
 
 import { API_ERROR_MESSAGES } from '@constants/api-error-messages';
 
+import { formatTime } from '@utils/format-moment';
 import { formatChips } from '@utils/format-chips';
 import { parseWholeNumber } from '@utils/parse-whole-number';
 
@@ -88,6 +89,14 @@ export class ExchangeCard {
   protected readonly sending = computed(() => this.state().sending !== null);
 
   protected readonly cashOut = computed(() => this.wallet().exchange.cashOut);
+
+  protected readonly usedPercent = computed(() => {
+    const { usedPoints, limitPoints } = this.cashOut();
+
+    return (100 * usedPoints) / limitPoints;
+  });
+
+  protected readonly resetTime = computed(() => formatTime(this.cashOut().resetsAt));
 
   protected readonly chipsPerPoint = computed(() => {
     const { buyChipsPerPoint, cashOutChipsPerPoint } = this.wallet().exchange;

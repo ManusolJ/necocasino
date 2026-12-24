@@ -1,4 +1,13 @@
-import { input, effect, inject, computed, Component, untracked, DestroyRef } from '@angular/core';
+import {
+  input,
+  effect,
+  inject,
+  computed,
+  Component,
+  untracked,
+  DestroyRef,
+  linkedSignal,
+} from '@angular/core';
 
 import { DailyGiftStore } from '@core/services/daily-gift-store';
 
@@ -28,6 +37,11 @@ export class DailyGiftCard {
   readonly wallet = input.required<Wallet>();
 
   protected readonly sending = computed(() => this.dailyGiftStore.state().sending);
+
+  protected readonly offered = linkedSignal<boolean, boolean>({
+    source: () => this.wallet().dailyGift.available || this.sending(),
+    computation: (now, previous) => now || (previous?.value ?? false),
+  });
 
   protected readonly resetTime = computed(() => formatTime(this.wallet().dailyGift.resetsAt));
 

@@ -1,7 +1,7 @@
 import type { ElementRef } from '@angular/core';
 
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { lucideTrophy, lucideSearchX, lucideCloudOff } from '@ng-icons/lucide';
 import { inject, effect, computed, Component, viewChild, linkedSignal } from '@angular/core';
 
@@ -21,15 +21,27 @@ import { leaderboardQueryParams } from '@utils/leaderboard-query-params';
 
 import { ChipsPipe } from '@shared/pipes/chips-pipe';
 import { PluralPipe } from '@shared/pipes/plural-pipe';
+import { ButtonLink } from '@shared/directives/button-link';
+import { TabList } from '@shared/components/tab-list/tab-list';
 import { PillGroup } from '@shared/components/pill-group/pill-group';
 import { StateMessage } from '@shared/components/state-message/state-message';
+import { RowPlaceholders } from '@shared/components/row-placeholders/row-placeholders';
 
 const SHORTEST_WAIT_MS = 30_000;
 
 const GENERAL: Option<string | undefined> = { name: 'General', value: undefined };
 
 @Component({
-  imports: [ChipsPipe, PillGroup, PluralPipe, StateMessage],
+  imports: [
+    TabList,
+    ChipsPipe,
+    PillGroup,
+    ButtonLink,
+    PluralPipe,
+    RouterLink,
+    StateMessage,
+    RowPlaceholders,
+  ],
   selector: 'app-leaderboard',
   templateUrl: './leaderboard.html',
   host: {
@@ -117,12 +129,6 @@ export class Leaderboard {
     return resetsAt ? formatMoment(resetsAt, new Date()) : null;
   });
 
-  protected readonly unlisted = computed(() => {
-    const board = this.board.hasValue() ? this.board.value() : null;
-
-    return board && !board.entries.some(({ me }) => me) ? board : null;
-  });
-
   constructor() {
     effect((onCleanup) => {
       const resetsAt = this.resetsAt();
@@ -158,6 +164,14 @@ export class Leaderboard {
 
   protected ratio({ wins, losses }: Standing): string {
     return formatWinRatio(wins, losses);
+  }
+
+  protected placeTone(rank: number): string {
+    if (rank === 1) {
+      return 'bg-accent text-bg';
+    }
+
+    return rank <= 3 ? 'border border-accent text-accent' : 'text-muted';
   }
 
   protected showGeneral(): void {

@@ -81,18 +81,18 @@ describe('DailyGiftCard', () => {
     await show(CLAIMED);
 
     expect(page.textContent).toContain('Has recibido 1.000 fichas.');
+    button().click();
+    expect(button().getAttribute('aria-disabled')).toBe('true');
   });
 
   it.each([
     ['already claimed', CLAIMED, 'Ya la has reclamado hoy.'],
     ['not needed yet', TOO_RICH, 'Cuando tengas menos de 1.500 fichas'],
-  ])('should not claim a gift %s', async (_, gift, message) => {
+  ])('should not offer a gift %s', async (_, gift, message) => {
     await render(gift);
 
-    button().click();
-
     expect(page.textContent).toContain(message);
-    expect(button().getAttribute('aria-disabled')).toBe('true');
+    expect(button()).toBeNull();
   });
 
   it('should admit a lost answer until the wallet says the gift arrived', async () => {
