@@ -50,10 +50,13 @@ import { StateMessage } from '@shared/components/state-message/state-message';
 const LOAD_TIMEOUT_MS = 60_000;
 const REVEAL_TIMEOUT_MS = 15_000;
 
+const WAIT = 'wait';
+
 const UNEXPLAINED_REFUSAL = 'No se pudo jugar la partida. Vuelve a intentarlo.';
 const STILL_BUSY = 'Tu partida anterior sigue en marcha. Espera un momento.';
 const LOST_ANSWER =
   'No sabemos si se llegó a jugar la partida. Compruébalo en los movimientos de tu cartera.';
+const NO_NEWS = 'Se ha cortado la conexión con la mesa. Seguimos intentándolo.';
 
 @Component({
   imports: [Alert, StateMessage],
@@ -311,11 +314,16 @@ export class GameFrame {
       return;
     }
 
+    const asking = message.type === 'act' && message.action === WAIT;
+
     this.release();
-    this.walletStore.pause();
     this.busy = true;
-    this.problem.set(null);
-    this.result.set('');
+
+    if (!asking) {
+      this.walletStore.pause();
+      this.problem.set(null);
+      this.result.set('');
+    }
 
     const me = this.sessionStore.me();
     const frame = this.frame();
@@ -342,8 +350,12 @@ export class GameFrame {
     };
 
     answer.subscribe({
-      next: (response) => finish(() => this.show(requestId, response)),
-      error: (error: unknown) => finish(() => this.explain(requestId, error)),
+      next: (response) =>
+        finish(() => {
+          this.problem.update((problem) => (problem === NO_NEWS ? null : problem));
+          this.show(requestId, response);
+        }),
+      error: (error: unknown) => finish(() => this.explain(requestId, error, asking)),
     });
   }
 
@@ -359,6 +371,7 @@ export class GameFrame {
     };
 
     if (settled) {
+      this.walletStore.pause();
       this.revealTimer = setTimeout(() => this.release(), REVEAL_TIMEOUT_MS);
     } else {
       this.release();
@@ -367,7 +380,7 @@ export class GameFrame {
     this.send({ type: 'round', requestId, round, chips });
   }
 
-  private explain(requestId: string, error: unknown): void {
+  private explain(requestId: string, error: unknown, asking: boolean): void {
     const code = apiErrorCode(error);
     const refused = isRefusal(error);
     const round = apiErrorRound(error);
@@ -376,9 +389,14 @@ export class GameFrame {
       round ? round.state === 'open' : open || !refused || code === 'round_already_open',
     );
 
-    this.problem.set(
-      refused ? (API_ERROR_MESSAGES.get(code ?? '') ?? UNEXPLAINED_REFUSAL) : LOST_ANSWER,
-    );
+    if (asking) {
+      this.problem.set(NO_NEWS);
+    } else {
+      this.problem.set(
+        refused ? (API_ERROR_MESSAGES.get(code ?? '') ?? UNEXPLAINED_REFUSAL) : LOST_ANSWER,
+      );
+    }
+
     this.send({
       type: 'error',
       requestId,

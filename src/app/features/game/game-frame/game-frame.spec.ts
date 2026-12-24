@@ -34,6 +34,9 @@ const STILL_OPEN = { id: 1, state: 'open', stakedChips: 100, prizeChips: null } 
 
 const OPEN = { type: 'open', requestId: 'a-1', entryChips: 100, input: { call: 'heads' } };
 
+const WAIT = { type: 'act', requestId: 'w-1', roundId: 1, seq: 0, action: 'wait', input: {} };
+const WAIT_URL = `${environment.apiUrl}/api/rounds/1/actions`;
+
 const CONFLICT = { status: 409, statusText: 'Conflict' };
 
 describe('GameFrame', () => {
@@ -424,6 +427,51 @@ describe('GameFrame', () => {
 
     const { request } = http.expectOne(`${environment.apiUrl}/api/rounds/7/actions`);
     expect(request.body).toEqual({ seq: 3, action: 'draw', input });
+  });
+
+  it('should not read the wallet or forget a refusal each time a game asks for news', async () => {
+    await play(STILL_OPEN);
+    await say({ ...WAIT, requestId: 'a-1', action: 'bet' });
+    http.expectOne(WAIT_URL).flush({ error: { code: 'insufficient_chips' } }, CONFLICT);
+    await settle();
+    await readWallet(50);
+
+    await say(WAIT);
+    http.expectOne(WAIT_URL).flush({ round: STILL_OPEN, chips: 50 });
+    await settle();
+
+    http.expectNone(WALLET_URL);
+    expect(page().querySelector('[role=alert]')?.textContent).toContain('No tienes tantas fichas');
+  });
+
+  it('should hold the prize when asking for news ends the round', async () => {
+    await play(STILL_OPEN);
+    await say(WAIT);
+    http.expectOne(WAIT_URL).flush({ round: WON, chips: 1195 });
+    await settle();
+    expect(chips()).toBe(1000);
+
+    await say({ type: 'revealed', requestId: 'w-1' });
+
+    expect(chips()).toBe(1195);
+  });
+
+  it('should say that there is no news only until there is', async () => {
+    await play(STILL_OPEN);
+    await say(WAIT);
+
+    for (let i = 0; i < 3; i++) {
+      lose(http.expectOne(WAIT_URL));
+      await pass(1_000);
+    }
+
+    expect(page().querySelector('[role=alert]')?.textContent).toContain('Seguimos intentándolo');
+
+    await say({ ...WAIT, requestId: 'w-2' });
+    http.expectOne(WAIT_URL).flush({ round: STILL_OPEN, chips: 1000 });
+    await settle();
+
+    expect(page().querySelector('[role=alert]')).toBeNull();
   });
 
   it('should start again a game that loads again on its own', async () => {
