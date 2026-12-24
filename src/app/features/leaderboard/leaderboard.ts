@@ -14,6 +14,7 @@ import type { LeaderboardView } from '@models/leaderboard-view';
 import type { LeaderboardOrder } from '@models/leaderboard-order';
 import type { LeaderboardQuery } from '@models/leaderboard-query';
 
+import { whenVisible } from '@utils/when-visible';
 import { formatMoment } from '@utils/format-moment';
 import { apiErrorCode } from '@utils/api-error-code';
 import { formatWinRatio } from '@utils/format-win-ratio';
@@ -47,7 +48,6 @@ const GENERAL: Option<string | undefined> = { name: 'General', value: undefined 
   templateUrl: './leaderboard.html',
   host: {
     class: 'flex flex-col gap-4 lg:gap-6',
-    '(document:visibilitychange)': 'refreshWhenVisible()',
   },
 })
 export class Leaderboard {
@@ -155,6 +155,8 @@ export class Leaderboard {
   });
 
   constructor() {
+    whenVisible(() => this.reload());
+
     effect((onCleanup) => {
       const resetsAt = this.resetsAt();
 
@@ -167,12 +169,6 @@ export class Leaderboard {
 
       onCleanup(() => clearTimeout(timer));
     });
-  }
-
-  protected refreshWhenVisible(): void {
-    if (document.visibilityState === 'visible') {
-      this.reload();
-    }
   }
 
   protected reload(): void {

@@ -8,6 +8,8 @@ import { ExchangeStore } from '@core/services/exchange-store';
 import type { Option } from '@models/option';
 import type { ExchangeKind } from '@models/exchange-kind';
 
+import { whenVisible } from '@utils/when-visible';
+
 import { Coin } from '@shared/components/coin/coin';
 import { ChipsPipe } from '@shared/pipes/chips-pipe';
 import { Alert } from '@shared/components/alert/alert';
@@ -26,7 +28,6 @@ const SHORTEST_WAIT_MS = 30_000;
   templateUrl: './wallet.html',
   host: {
     class: 'flex flex-col gap-6 lg:gap-8',
-    '(document:visibilitychange)': 'refreshWhenVisible()',
   },
 })
 export class Wallet {
@@ -63,6 +64,7 @@ export class Wallet {
 
   constructor() {
     this.refresh();
+    whenVisible(() => this.refresh());
 
     effect((onCleanup) => {
       const resetsAt = this.resetsAt();
@@ -81,12 +83,6 @@ export class Wallet {
   protected showExchange(kind: ExchangeKind): void {
     this.exchangeStore.acknowledge(this.exchange());
     this.exchange.set(kind);
-  }
-
-  protected refreshWhenVisible(): void {
-    if (document.visibilityState === 'visible') {
-      this.refresh();
-    }
   }
 
   protected reload(): void {
