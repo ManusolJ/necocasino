@@ -1,11 +1,10 @@
-import type { UrlTree } from '@angular/router';
 import type { ElementRef } from '@angular/core';
 
 import { NgIcon } from '@ng-icons/core';
 import { Subject, debounceTime } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { inject, computed, Component, viewChild, linkedSignal } from '@angular/core';
+import { inject, computed, Component, untracked, viewChild, linkedSignal } from '@angular/core';
 import {
   lucideHeart,
   lucideUsers,
@@ -23,10 +22,12 @@ import type { GameQuery } from '@models/game-query';
 import type { ListedGame } from '@models/listed-game';
 import type { PlayerCount } from '@models/player-count';
 
+import { pathOf } from '@utils/path-of';
 import { parseGameQuery } from '@utils/parse-game-query';
 import { gameQueryParams } from '@utils/game-query-params';
 
 import { PluralPipe } from '@shared/pipes/plural-pipe';
+import { Switch } from '@shared/components/switch/switch';
 import { GameCard } from '@shared/components/game-card/game-card';
 import { PillGroup } from '@shared/components/pill-group/pill-group';
 import { StateMessage } from '@shared/components/state-message/state-message';
@@ -34,7 +35,7 @@ import { StateMessage } from '@shared/components/state-message/state-message';
 const TYPING_PAUSE_MS = 300;
 
 @Component({
-  imports: [NgIcon, GameCard, PillGroup, PluralPipe, StateMessage],
+  imports: [NgIcon, Switch, GameCard, PillGroup, PluralPipe, StateMessage],
   selector: 'app-library',
   templateUrl: './library.html',
   host: { class: 'flex flex-col gap-4 lg:gap-6' },
@@ -107,7 +108,8 @@ export class Library {
 
   protected readonly shown = linkedSignal<ListedGame[] | null, ListedGame[] | null>({
     source: () => (this.games.hasValue() ? this.games.value().games : null),
-    computation: (games, previous) => games ?? previous?.value ?? null,
+    computation: (games, previous) =>
+      games ?? (previous ? previous.value : this.catalog.lastKnown(untracked(this.query))),
   });
 
   protected readonly onlyFavorites = computed(() => {
@@ -183,10 +185,6 @@ export class Library {
   private isLeaving(): boolean {
     const destination = this.router.currentNavigation()?.extractedUrl;
 
-    return destination !== undefined && this.pathOf(destination) !== this.pathOf(this.router.url);
-  }
-
-  private pathOf(url: string | UrlTree): string {
-    return url.toString().split('?')[0];
+    return destination !== undefined && pathOf(destination) !== pathOf(this.router.url);
   }
 }

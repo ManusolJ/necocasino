@@ -117,6 +117,19 @@ describe('Library', () => {
     expect(searchBox().value).toBe('');
   });
 
+  it('should show at once the list it had when the player comes back', async () => {
+    await open('/library');
+    await answer('', 'Dados');
+
+    await harness.navigateByUrl('/slow');
+    await harness.navigateByUrl('/library');
+    page = harness.routeNativeElement as HTMLElement;
+    expect(names()).toEqual(['Dados']);
+
+    await answer('', 'Dados', 'Póker');
+    expect(names()).toEqual(['Dados', 'Póker']);
+  });
+
   it('should not hold back a player who leaves while typing', async () => {
     await open('/library');
     await answer('');

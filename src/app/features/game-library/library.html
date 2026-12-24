@@ -37,20 +37,13 @@
       (picked)="change({ mode: $event })"
     />
     <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-4 lg:gap-x-4">
-      <button
-        type="button"
-        role="switch"
-        class="group flex h-10 items-center gap-3 whitespace-nowrap"
-        [attr.aria-checked]="filter.favorites"
-        (click)="change({ favorites: !filter.favorites })"
+      <app-switch
+        class="whitespace-nowrap"
+        [checked]="filter.favorites ?? false"
+        (toggled)="change({ favorites: $event })"
       >
-        <span
-          class="flex h-6 w-11 items-center rounded-full border border-muted p-0.5 transition-colors duration-150 group-aria-checked:justify-end group-aria-checked:border-accent group-aria-checked:bg-accent"
-        >
-          <span class="size-4.5 rounded-full bg-muted group-aria-checked:bg-bg"></span>
-        </span>
         Solo favoritos
-      </button>
+      </app-switch>
       <label class="relative flex h-10 items-center rounded-lg border border-muted bg-bg pl-4">
         <span class="sr-only lg:not-sr-only">Orden:</span>
         <select
