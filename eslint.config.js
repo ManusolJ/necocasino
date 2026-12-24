@@ -110,7 +110,7 @@ module.exports = tseslint.config(
     },
   },
   {
-    files: ['src/main.ts'],
+    files: ['src/main.ts', 'worker/**/*.ts'],
     rules: { 'no-console': 'off' },
   },
   {
