@@ -26,6 +26,7 @@ const CODES_THAT_PROVE_NOTHING_HAPPENED: readonly string[] = [
   'insufficient_chips',
   'insufficient_points',
   'cash_out_limit_reached',
+  'no_bot_account',
 ];
 
 const IDLE: ExchangeState = { sending: null, lost: [], receipt: null, refusal: null };

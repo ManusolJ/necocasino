@@ -4,6 +4,10 @@ export const API_ERROR_MESSAGES: ReadonlyMap<string, string> = new Map([
   ['insufficient_chips', 'No tienes tantas fichas.'],
   ['insufficient_points', 'No tienes tantos puntos.'],
   ['cash_out_limit_reached', 'Te pasas del límite de puntos de hoy.'],
+  [
+    'no_bot_account',
+    'El bot todavía no te conoce. Usa /beg en el servidor de Discord del casino y vuelve a intentarlo.',
+  ],
   ['too_many_chips', 'Todavía te quedan bastantes fichas.'],
   ['daily_gift_claimed', 'Ya has reclamado las fichas de hoy.'],
   ['entry_out_of_range', 'Esa entrada no está permitida en este juego.'],

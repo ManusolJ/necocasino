@@ -97,7 +97,7 @@ describe('ExchangeStore', () => {
     expect(keyOf(send(10))).toBe(keyOf(lost));
   });
 
-  it.each(['excluded', 'insufficient_points'])(
+  it.each(['excluded', 'insufficient_points', 'no_bot_account'])(
     'should forget a lost exchange once the API answers %s',
     (code) => {
       const lost = send(10);
