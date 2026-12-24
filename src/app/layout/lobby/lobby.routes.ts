@@ -1,6 +1,7 @@
 import type { Routes } from '@angular/router';
 
 import { adminGuard } from '@core/guards/admin-guard';
+import { unsavedGuard } from '@core/guards/unsaved-guard';
 
 export const LOBBY_ROUTES: Routes = [
   {
@@ -53,6 +54,7 @@ export const LOBBY_ROUTES: Routes = [
         path: 'admin/games/:kind',
         title: 'Editar juego - Necocasino',
         canActivate: [adminGuard],
+        canDeactivate: [unsavedGuard],
         loadComponent: () =>
           import('@features/admin/game-editor/game-editor').then((mod) => mod.GameEditor),
       },
