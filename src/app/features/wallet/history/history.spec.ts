@@ -128,6 +128,8 @@ describe('History', () => {
     asked('group=rounds');
     expect(document.activeElement?.getAttribute('aria-selected')).toBe('true');
     expect(press('ArrowRight')?.textContent).toContain('Todo');
+    expect(press('End')?.textContent).toContain('Apuestas');
+    expect(press('Home')?.textContent).toContain('Todo');
   });
 
   it('should add older movements until there are no more', async () => {
