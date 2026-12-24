@@ -11,6 +11,8 @@ import { environment } from '@env/environment';
 export class GameArt {
   readonly kind = input.required<string>();
 
+  readonly loading = input<'eager' | 'lazy'>('lazy');
+
   private readonly failedArt = signal<string | null>(null);
 
   protected readonly art = computed(() => `${environment.gamesUrl}/${this.kind()}/art.svg`);

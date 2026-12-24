@@ -1,5 +1,6 @@
 @if (showArt()) {
   <img
+    [attr.loading]="loading()"
     [src]="art()"
     alt=""
     width="320"
