@@ -31,7 +31,7 @@ export class LikeStore {
     }
 
     const me = untracked(this.sessionStore.me);
-    const url = `${environment.apiUrl}/api/games/${kind}/like`;
+    const url = `${environment.apiUrl}/api/games/${encodeURIComponent(kind)}/like`;
     const request = liked ? this.http.put<GameLike>(url, null) : this.http.delete<GameLike>(url);
 
     this.patch(kind, { sending: true, failed: false }, me);
