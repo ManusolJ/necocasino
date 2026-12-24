@@ -28,9 +28,8 @@ import { gameQueryParams } from '@utils/game-query-params';
 
 import { PluralPipe } from '@shared/pipes/plural-pipe';
 import { GameCard } from '@shared/components/game-card/game-card';
+import { PillGroup } from '@shared/components/pill-group/pill-group';
 import { StateMessage } from '@shared/components/state-message/state-message';
-
-import { PillGroup } from './pill-group/pill-group';
 
 const TYPING_PAUSE_MS = 300;
 

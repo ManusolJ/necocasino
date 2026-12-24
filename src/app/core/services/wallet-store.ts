@@ -16,13 +16,13 @@ export class WalletStore {
 
   private readonly paused = signal(false);
 
-  private readonly resource = httpResource<Wallet>(() => {
-    this.version();
+  readonly reads = computed(() => (this.paused() ? null : this.version()));
 
-    return this.sessionStore.me() && !this.paused()
+  private readonly resource = httpResource<Wallet>(() =>
+    this.sessionStore.me() && this.reads() !== null
       ? `${environment.apiUrl}/api/wallet`
-      : undefined;
-  });
+      : undefined,
+  );
 
   private readonly lastKnown = linkedSignal<
     { me: Me | null; answer: Wallet | null },

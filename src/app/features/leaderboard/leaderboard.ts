@@ -1,0 +1,175 @@
+import type { ElementRef } from '@angular/core';
+
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router, ActivatedRoute } from '@angular/router';
+import { lucideTrophy, lucideSearchX, lucideCloudOff } from '@ng-icons/lucide';
+import { inject, effect, computed, Component, viewChild, linkedSignal } from '@angular/core';
+
+import { Stats } from '@core/services/stats';
+import { GameCatalog } from '@core/services/game-catalog';
+
+import type { Option } from '@models/option';
+import type { Standing } from '@models/standing';
+import type { LeaderboardOrder } from '@models/leaderboard-order';
+import type { LeaderboardQuery } from '@models/leaderboard-query';
+
+import { formatMoment } from '@utils/format-moment';
+import { apiErrorCode } from '@utils/api-error-code';
+import { formatWinRatio } from '@utils/format-win-ratio';
+import { parseLeaderboardQuery } from '@utils/parse-leaderboard-query';
+import { leaderboardQueryParams } from '@utils/leaderboard-query-params';
+
+import { ChipsPipe } from '@shared/pipes/chips-pipe';
+import { PluralPipe } from '@shared/pipes/plural-pipe';
+import { PillGroup } from '@shared/components/pill-group/pill-group';
+import { StateMessage } from '@shared/components/state-message/state-message';
+
+const SHORTEST_WAIT_MS = 30_000;
+
+const GENERAL: Option<string | undefined> = { name: 'General', value: undefined };
+
+@Component({
+  imports: [ChipsPipe, PillGroup, PluralPipe, StateMessage],
+  selector: 'app-leaderboard',
+  templateUrl: './leaderboard.html',
+  host: {
+    class: 'flex flex-col gap-4 lg:gap-6',
+    '(document:visibilitychange)': 'refreshWhenVisible()',
+  },
+})
+export class Leaderboard {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+
+  protected readonly icons = {
+    trophy: lucideTrophy,
+    searchX: lucideSearchX,
+    cloudOff: lucideCloudOff,
+  };
+
+  protected readonly orders: readonly Option<LeaderboardOrder>[] = [
+    {
+      name: '% de victorias',
+      value: 'ratio',
+    },
+    {
+      name: 'Fichas apostadas',
+      value: 'chips',
+    },
+  ];
+
+  private readonly params = toSignal(this.route.queryParams, { requireSync: true });
+
+  protected readonly query = computed(() => parseLeaderboardQuery(this.params()));
+
+  private readonly catalog = inject(GameCatalog).list(() => ({}));
+
+  private readonly games = computed(() =>
+    this.catalog.hasValue() ? this.catalog.value().games : [],
+  );
+
+  protected readonly gamesFailed = computed(
+    () => this.catalog.error() && !this.catalog.isLoading(),
+  );
+
+  protected readonly options = computed(() => [
+    GENERAL,
+    ...this.games().map(({ name, kind }) => ({ name, value: kind })),
+  ]);
+
+  protected readonly board = inject(Stats).leaderboard(this.query);
+
+  protected readonly unknown = computed(
+    () => apiErrorCode(this.board.error()) === 'game_not_found',
+  );
+
+  protected readonly failed = computed(() => this.board.error() && !this.board.isLoading());
+
+  protected readonly byChips = computed(() => this.query().by === 'chips');
+
+  protected readonly name = computed(() => {
+    const { game } = this.query();
+
+    return this.options().find(({ value }) => value === game)?.name ?? 'Juego';
+  });
+
+  protected readonly ownOdds = computed(() => {
+    const { by, game } = this.query();
+
+    return by === 'chips'
+      ? ''
+      : this.games()
+          .filter(({ kind, risk }) => risk === 'variable' && (!game || kind === game))
+          .map(({ name }) => name)
+          .join(', ');
+  });
+
+  private readonly resetsAt = linkedSignal<string | null, string | null>({
+    source: () => (this.board.hasValue() ? this.board.value().resetsAt : null),
+    computation: (resetsAt, previous) => resetsAt ?? previous?.value ?? null,
+  });
+
+  protected readonly nextReset = computed(() => {
+    const resetsAt = this.resetsAt();
+
+    return resetsAt ? formatMoment(resetsAt, new Date()) : null;
+  });
+
+  protected readonly unlisted = computed(() => {
+    const board = this.board.hasValue() ? this.board.value() : null;
+
+    return board && !board.entries.some(({ me }) => me) ? board : null;
+  });
+
+  constructor() {
+    effect((onCleanup) => {
+      const resetsAt = this.resetsAt();
+
+      if (!resetsAt || this.board.isLoading()) {
+        return;
+      }
+
+      const wait = Math.max(Date.parse(resetsAt) - Date.now(), SHORTEST_WAIT_MS);
+      const timer = setTimeout(() => this.board.reload(), wait);
+
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
+
+  protected refreshWhenVisible(): void {
+    if (document.visibilityState === 'visible') {
+      this.reload();
+    }
+  }
+
+  protected reload(): void {
+    this.board.reload();
+
+    if (this.catalog.error()) {
+      this.reloadGames();
+    }
+  }
+
+  protected reloadGames(): void {
+    this.catalog.reload();
+  }
+
+  protected ratio({ wins, losses }: Standing): string {
+    return formatWinRatio(wins, losses);
+  }
+
+  protected showGeneral(): void {
+    this.change({ by: 'ratio' });
+    this.title().nativeElement.focus();
+  }
+
+  protected change(query: LeaderboardQuery): void {
+    void this.router.navigate([], {
+      scroll: 'manual',
+      relativeTo: this.route,
+      queryParams: leaderboardQueryParams(query),
+    });
+  }
+}

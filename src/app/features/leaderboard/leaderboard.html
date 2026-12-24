@@ -1,0 +1,151 @@
+@let filter = query();
+<div class="flex flex-col gap-1">
+  <h1 #title tabindex="-1" class="text-2xl font-semibold tracking-wide">Ranking</h1>
+  <p class="min-h-5 text-sm text-muted tabular-nums">
+    @if (nextReset(); as nextReset) {
+      Se reinicia cada lunes ({{ nextReset }}).
+    }
+  </p>
+  <p class="sr-only" aria-live="polite">
+    @if (unknown()) {
+      Este juego no existe.
+    } @else if (failed()) {
+      No se pudo cargar el ranking.
+    } @else if (board.hasValue()) {
+      {{ name() }}: {{ board.value().entries.length }}
+      {{ board.value().entries.length | plural: 'jugador' : 'jugadores' }} en el ranking.
+    }
+  </p>
+</div>
+<div class="flex flex-col gap-4">
+  <app-pill-group
+    label="Juego"
+    [options]="options()"
+    [value]="filter.game"
+    (picked)="change({ game: $event, by: 'ratio' })"
+  />
+  @if (gamesFailed() && board.hasValue()) {
+    <div class="flex flex-wrap items-center gap-x-2">
+      <p class="text-sm text-muted">No se pudieron cargar los juegos.</p>
+      <button
+        type="button"
+        class="inline-flex h-10 items-center justify-center rounded-lg px-4 font-medium transition-colors duration-150 enabled:hover:bg-content/5"
+        (click)="reloadGames()"
+      >
+        Reintentar
+      </button>
+    </div>
+  }
+  @if (!filter.game) {
+    <app-pill-group
+      label="Orden"
+      [options]="orders"
+      [value]="filter.by"
+      (picked)="change({ by: $event })"
+    />
+  }
+</div>
+<section
+  aria-labelledby="standings"
+  class="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 md:p-6"
+  [attr.aria-busy]="board.isLoading()"
+>
+  <h2 id="standings" class="text-lg font-semibold">{{ name() }}</h2>
+  @if (board.hasValue()) {
+    @let list = board.value();
+    <p class="text-sm text-muted">
+      @if (byChips()) {
+        Todas las fichas apostadas esta semana, ganes o pierdas.
+      } @else {
+        Entran quienes llevan al menos {{ list.minRounds }}
+        {{ list.minRounds | plural: 'partida ganada o perdida' : 'partidas ganadas o perdidas' }}
+        esta semana. Los empates no cuentan.
+      }
+      @if (ownOdds(); as names) {
+        En {{ names }} solo cuentan las apuestas con un 50 % de probabilidad o menos.
+      }
+    </p>
+    @if (list.entries.length) {
+      <ol class="divide-y divide-line">
+        @for (entry of list.entries; track entry.rank) {
+          <li
+            class="flex items-center gap-3 px-2 py-3"
+            [class.bg-content/5]="entry.me"
+            [attr.aria-current]="entry.me || null"
+          >
+            <span class="w-6 shrink-0 text-right font-medium text-muted tabular-nums">
+              {{ entry.rank }}
+            </span>
+            <img
+              [src]="entry.avatarUrl"
+              alt=""
+              width="32"
+              height="32"
+              class="size-8 shrink-0 rounded-full bg-felt"
+            />
+            <div class="min-w-0 flex-1">
+              <p class="flex gap-2">
+                <span class="truncate">{{ entry.displayName }}</span>
+                @if (entry.me) {
+                  <span class="shrink-0 font-medium text-accent">Tú</span>
+                }
+              </p>
+              @if (!byChips()) {
+                <p class="truncate text-sm text-muted tabular-nums">
+                  {{ entry.wins | chips }} de {{ entry.wins + entry.losses | chips }} partidas
+                </p>
+              }
+            </div>
+            <p class="shrink-0 font-medium tabular-nums">
+              @if (byChips()) {
+                {{ entry.stakedChips | chips }}
+                <span class="text-sm font-normal text-muted">
+                  {{ entry.stakedChips | plural: 'ficha' : 'fichas' }}
+                </span>
+              } @else {
+                {{ ratio(entry) }}
+              }
+            </p>
+          </li>
+        }
+      </ol>
+    } @else {
+      <app-state-message [icon]="icons.trophy">
+        Todavía no hay nadie en el ranking esta semana.
+      </app-state-message>
+    }
+    @if (unlisted(); as board) {
+      <p class="border-t border-line pt-3 text-sm tabular-nums">
+        @if (board.me; as me) {
+          @if (me.rank === null) {
+            @let missing = board.minRounds - me.wins - me.losses;
+            Te {{ missing | plural: 'falta' : 'faltan' }} {{ missing }}
+            {{ missing | plural: 'partida' : 'partidas' }} para entrar en el ranking.
+          } @else if (byChips()) {
+            Vas en el puesto {{ me.rank | chips }}, con {{ me.stakedChips | chips }}
+            {{ me.stakedChips | plural: 'ficha apostada' : 'fichas apostadas' }}.
+          } @else {
+            Vas en el puesto {{ me.rank | chips }}, con un {{ ratio(me) }} de victorias.
+          }
+        } @else {
+          Todavía no has jugado {{ filter.game ? 'a este juego ' : '' }}esta semana.
+        }
+      </p>
+    }
+  } @else if (unknown()) {
+    <app-state-message
+      heading="Este juego no existe"
+      action="Ver el ranking general"
+      [icon]="icons.searchX"
+      (acted)="showGeneral()"
+    >
+      Puede que el enlace esté mal o que ya no lo tengamos.
+    </app-state-message>
+  } @else if (board.isLoading()) {
+    <app-state-message>Cargando el ranking...</app-state-message>
+  } @else {
+    <app-state-message action="Reintentar" [icon]="icons.cloudOff" (acted)="reload()">
+      No se pudo cargar el ranking.
+    </app-state-message>
+  }
+</section>

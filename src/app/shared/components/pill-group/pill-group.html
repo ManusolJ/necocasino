@@ -1,6 +1,12 @@
-<div role="group" class="-m-1 flex gap-2 overflow-x-auto p-1" [attr.aria-label]="label()">
+<div
+  #row
+  role="group"
+  class="relative -m-1 flex gap-2 overflow-x-auto p-1"
+  [attr.aria-label]="label()"
+>
   @for (option of options(); track option.name) {
     <button
+      #pill
       type="button"
       class="h-10 shrink-0 rounded-full border border-muted px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 enabled:hover:bg-content/5 aria-pressed:border-transparent aria-pressed:bg-content/5 aria-pressed:text-accent aria-pressed:ring-2 aria-pressed:ring-accent aria-pressed:ring-inset"
       [attr.aria-pressed]="option.value === value()"

@@ -1,0 +1,33 @@
+@if (loaded()) {
+  <section
+    aria-labelledby="game-results"
+    class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 md:p-6"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-x-4">
+      <h2 id="game-results" class="text-lg font-semibold">Tus partidas</h2>
+      <a
+        routerLink="/leaderboard"
+        [queryParams]="{ game: kind() }"
+        class="flex h-10 items-center gap-1 text-sm font-medium text-accent hover:underline"
+      >
+        Ver el ranking de la semana
+        <ng-icon [svg]="icons.arrowRight" size="16" />
+      </a>
+    </div>
+    @if (results(); as results) {
+      <div class="flex flex-col gap-1 tabular-nums">
+        @if (ratio(); as ratio) {
+          <p class="text-lg font-semibold">{{ ratio }} ganadas</p>
+        }
+        <p class="text-sm text-muted">
+          Desde que empezaste: {{ results.wins | chips }}
+          {{ results.wins | plural: 'ganada' : 'ganadas' }}, {{ results.losses | chips }}
+          {{ results.losses | plural: 'perdida' : 'perdidas' }} y {{ results.pushes | chips }}
+          {{ results.pushes | plural: 'empatada' : 'empatadas' }}.
+        </p>
+      </div>
+    } @else {
+      <p class="text-sm text-muted">Todavía no has terminado ninguna partida.</p>
+    }
+  </section>
+}

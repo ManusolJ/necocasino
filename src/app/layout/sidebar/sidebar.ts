@@ -1,7 +1,7 @@
 import { NgIcon } from '@ng-icons/core';
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { lucideHouse, lucideWallet, lucideLayoutGrid } from '@ng-icons/lucide';
+import { lucideHouse, lucideTrophy, lucideWallet, lucideLayoutGrid } from '@ng-icons/lucide';
 
 import type { NavigationLink } from '@shared/models/navigation-link';
 
@@ -24,6 +24,11 @@ export class Sidebar {
       name: 'Biblioteca',
       url: '/library',
       icon: lucideLayoutGrid,
+    },
+    {
+      name: 'Ranking',
+      url: '/leaderboard',
+      icon: lucideTrophy,
     },
     {
       name: 'Cartera',

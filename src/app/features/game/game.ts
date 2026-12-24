@@ -18,9 +18,10 @@ import { ChipsPipe } from '@shared/pipes/chips-pipe';
 import { StateMessage } from '@shared/components/state-message/state-message';
 
 import { GameFrame } from './game-frame/game-frame';
+import { GameResults } from './game-results/game-results';
 
 @Component({
-  imports: [Coin, NgIcon, ChipsPipe, GameFrame, RouterLink, StateMessage],
+  imports: [Coin, NgIcon, ChipsPipe, GameFrame, RouterLink, GameResults, StateMessage],
   selector: 'app-game',
   templateUrl: './game.html',
   host: {

@@ -15,6 +15,7 @@ import { Game } from './game';
 import { GameFrame } from './game-frame/game-frame';
 
 const GAME_URL = `${environment.apiUrl}/api/games/coin_toss`;
+const STATS_URL = `${environment.apiUrl}/api/stats`;
 const WALLET_URL = `${environment.apiUrl}/api/wallet`;
 
 @Component({
@@ -76,6 +77,10 @@ describe('Game', () => {
     TestBed.tick();
     http.expectOne(GAME_URL).flush({ kind: 'coin_toss', players: { min: 1, max: 1 } });
     http.expectOne(WALLET_URL).flush({ dailyGift: { giftChips: 1000, available: true } });
+    await vi.waitFor(() => {
+      TestBed.tick();
+      http.expectOne(STATS_URL).flush({ games: [] });
+    });
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('a[href="/wallet"]')).not.toBeNull();
@@ -84,6 +89,7 @@ describe('Game', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     TestBed.tick();
     http.expectOne(WALLET_URL).flush({ dailyGift: { giftChips: 1000, available: false } });
+    http.expectOne(STATS_URL).flush({ games: [] });
     await fixture.whenStable();
 
     expect(text()).toContain('Mira en tu cartera cómo conseguir más.');
