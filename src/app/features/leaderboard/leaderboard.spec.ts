@@ -118,6 +118,21 @@ describe('Leaderboard', () => {
     expect(text()).toContain(message);
   });
 
+  it('should keep one ranking whole until the next one is there', async () => {
+    await open('/leaderboard');
+    await answer('', {});
+
+    click('Blackjack');
+    const next = await asked('game=blackjack');
+    expect(page.querySelector('#standings')?.textContent).toBe('General');
+    expect(text()).toContain('62 %');
+
+    next.flush({ ...BOARD, entries: [{ ...FIRST, displayName: 'Neco' }] });
+    await harness.fixture.whenStable();
+    expect(page.querySelector('#standings')?.textContent).toBe('Blackjack');
+    expect(text()).toContain('Neco');
+  });
+
   it('should mark the player on the list', async () => {
     await open('/leaderboard');
 

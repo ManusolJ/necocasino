@@ -1,6 +1,7 @@
 <section
   aria-labelledby="history"
   class="flex w-full min-w-0 flex-col gap-2 rounded-xl border border-line bg-surface p-4 md:p-6"
+  [class]="firstPage() || failed() ? 'animate-appear' : 'animate-late'"
 >
   <h2 id="history" class="text-lg font-semibold">Movimientos</h2>
   <app-tab-list
@@ -16,7 +17,7 @@
     [attr.aria-labelledby]="'history-panel-' + group()"
     [attr.aria-busy]="latest.isLoading()"
   >
-    @if (latest.hasValue()) {
+    @if (firstPage()) {
       @for (day of days(); track day.name; let index = $index) {
         <h3 [id]="'history-day-' + index" class="pt-3 pb-1 text-sm font-medium text-muted">
           {{ day.name }}
@@ -83,13 +84,18 @@
           </button>
         </div>
       }
-    } @else if (latest.isLoading()) {
-      <p class="sr-only">Cargando movimientos...</p>
-      <app-row-placeholders />
-    } @else {
-      <app-state-message action="Reintentar" [icon]="icons.cloudOff" (acted)="reload()">
+    } @else if (failed()) {
+      <app-state-message
+        action="Reintentar"
+        [icon]="icons.cloudOff"
+        [pending]="latest.isLoading()"
+        (acted)="reload()"
+      >
         No se pudieron cargar los movimientos.
       </app-state-message>
+    } @else {
+      <p class="sr-only">Cargando movimientos...</p>
+      <app-row-placeholders />
     }
   </div>
 </section>

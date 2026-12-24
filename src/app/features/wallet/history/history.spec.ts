@@ -93,6 +93,28 @@ describe('History', () => {
     expect(page.querySelectorAll('h3').length).toBe(2);
   });
 
+  it('should keep the rows of one tab until those of the next are there', async () => {
+    click('Apuestas');
+    expect(deltas()).toEqual(['+9', '+8']);
+
+    click('Cargar más');
+    http.expectNone((request) => request.params.has('before'));
+    await answer('group=rounds', [5], null);
+    expect(deltas()).toEqual(['+5']);
+  });
+
+  it('should keep the button while it tries again', async () => {
+    click('Apuestas');
+    asked('group=rounds').error(new ProgressEvent('error'));
+    await fixture.whenStable();
+    expect(deltas()).toEqual([]);
+
+    click('Reintentar');
+    expect(page.textContent).toContain('No se pudieron cargar los movimientos.');
+    await answer('group=rounds', [5], null);
+    expect(deltas()).toEqual(['+5']);
+  });
+
   it('should change tab with the arrow keys', () => {
     const press = (key: string) => {
       document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key }));

@@ -1,7 +1,7 @@
 <h1 class="text-2xl font-semibold tracking-wide">Cartera</h1>
 <div class="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
   @if (wallet(); as wallet) {
-    <div class="flex min-w-0 flex-col gap-6">
+    <div class="flex min-w-0 animate-appear flex-col gap-6">
       <div class="flex flex-col gap-4 rounded-xl border border-line bg-felt p-4 md:p-6">
         <div class="flex flex-wrap justify-between gap-x-6 gap-y-4">
           <section aria-labelledby="chips" class="flex flex-col gap-1">
@@ -66,7 +66,7 @@
       </section>
     </div>
   } @else if (loading()) {
-    <div class="flex min-w-0 flex-col gap-6">
+    <div class="flex min-w-0 animate-late flex-col gap-6">
       <p class="sr-only">Cargando tu cartera...</p>
       <div aria-hidden="true" class="h-50 rounded-xl border border-line bg-felt md:h-56"></div>
       <div aria-hidden="true" class="h-64 rounded-xl border border-line bg-surface"></div>

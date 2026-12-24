@@ -10,6 +10,7 @@ import { GameCatalog } from '@core/services/game-catalog';
 
 import type { Option } from '@models/option';
 import type { Standing } from '@models/standing';
+import type { LeaderboardView } from '@models/leaderboard-view';
 import type { LeaderboardOrder } from '@models/leaderboard-order';
 import type { LeaderboardQuery } from '@models/leaderboard-query';
 
@@ -93,22 +94,46 @@ export class Leaderboard {
 
   protected readonly board = inject(Stats).leaderboard(this.query);
 
-  protected readonly unknown = computed(
-    () => apiErrorCode(this.board.error()) === 'game_not_found',
-  );
+  private readonly answer = linkedSignal<
+    LeaderboardView | 'unknown' | 'failed' | null,
+    LeaderboardView | 'unknown' | 'failed' | null
+  >({
+    source: () => {
+      if (this.board.hasValue()) {
+        return { board: this.board.value(), query: this.query() };
+      }
 
-  protected readonly failed = computed(() => this.board.error() && !this.board.isLoading());
+      if (!this.board.error()) {
+        return null;
+      }
 
-  protected readonly byChips = computed(() => this.query().by === 'chips');
+      return apiErrorCode(this.board.error()) === 'game_not_found' ? 'unknown' : 'failed';
+    },
+    computation: (answer, previous) => answer ?? previous?.value ?? null,
+  });
+
+  protected readonly view = computed(() => {
+    const answer = this.answer();
+
+    return typeof answer === 'object' ? answer : null;
+  });
+
+  protected readonly unknown = computed(() => this.answer() === 'unknown');
+
+  protected readonly failed = computed(() => this.answer() === 'failed');
+
+  protected readonly shown = computed(() => this.view()?.query ?? this.query());
+
+  protected readonly byChips = computed(() => this.shown().by === 'chips');
 
   protected readonly name = computed(() => {
-    const { game } = this.query();
+    const { game } = this.shown();
 
     return this.options().find(({ value }) => value === game)?.name ?? 'Juego';
   });
 
   protected readonly ownOdds = computed(() => {
-    const { by, game } = this.query();
+    const { by, game } = this.shown();
 
     return by === 'chips'
       ? ''

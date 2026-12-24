@@ -5,7 +5,7 @@
   <app-card-list [list]="list" />
 }
 @if (waiting() && lists().length === 0) {
-  <div aria-hidden="true" class="flex flex-col gap-3">
+  <div aria-hidden="true" class="flex animate-late flex-col gap-3">
     <div class="h-10"></div>
     <div
       class="-mx-4 -my-1 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-hidden px-4 py-1 md:-mx-6 md:scroll-px-6 lg:gap-8 md:px-6 lg:m-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:p-0"

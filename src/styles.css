@@ -16,6 +16,28 @@
   --color-pocket-ink: #ffffff;
   --color-pocket-zero: #166534;
   --color-pocket-black: #1b1f1e;
+
+  --animate-late: appear-late 200ms ease-out 1s backwards;
+  --animate-appear: appear 200ms ease-out;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes appear-late {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animate-late: appear-late 1ms 1s backwards;
+    --animate-appear: none;
+  }
 }
 
 :root[data-theme='light'] {

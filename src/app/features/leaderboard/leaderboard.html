@@ -7,15 +7,15 @@
     }
   </p>
   <p class="sr-only" aria-live="polite">
-    @if (unknown()) {
+    @if (board.isLoading()) {
+      Cargando el ranking...
+    } @else if (unknown()) {
       Este juego no existe.
     } @else if (failed()) {
       No se pudo cargar el ranking.
-    } @else if (board.isLoading()) {
-      Cargando el ranking...
-    } @else if (board.hasValue()) {
-      {{ name() }}: {{ board.value().entries.length }}
-      {{ board.value().entries.length | plural: 'jugador' : 'jugadores' }} en el ranking.
+    } @else if (view(); as view) {
+      {{ name() }}: {{ view.board.entries.length }}
+      {{ view.board.entries.length | plural: 'jugador' : 'jugadores' }} en el ranking.
     }
   </p>
 </div>
@@ -26,7 +26,7 @@
     [value]="filter.game"
     (picked)="change({ game: $event, by: 'ratio' })"
   />
-  @if (gamesFailed() && board.hasValue()) {
+  @if (gamesFailed() && view()) {
     <div class="flex flex-wrap items-center gap-x-2">
       <p class="text-sm text-muted">No se pudieron cargar los juegos.</p>
       <button
@@ -40,65 +40,64 @@
   }
 </div>
 <div class="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
-  @if (board.hasValue() || board.isLoading()) {
+  @if (view(); as view) {
+    @let list = view.board;
+    @let game = view.query.game;
     <div class="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
       <section
         aria-labelledby="own"
-        class="flex min-h-40 flex-col gap-2 rounded-xl border border-line bg-felt p-4 md:p-6"
+        class="flex min-h-40 animate-appear flex-col gap-2 rounded-xl border border-line bg-felt p-4 md:p-6"
       >
         <h2 id="own" class="text-sm font-medium text-muted">Tu semana</h2>
-        @if (board.hasValue()) {
-          @let list = board.value();
-          @if (list.me; as me) {
-            @let played = me.wins + me.losses;
-            @if (me.rank === null) {
-              @let missing = list.minRounds - played;
-              <p class="text-2xl font-bold tabular-nums lg:text-4xl">
-                {{ missing | plural: 'Te falta' : 'Te faltan' }} {{ missing }}
-                {{ missing | plural: 'partida' : 'partidas' }}
-              </p>
-              <p class="tabular-nums">
-                para entrar en el ranking. Llevas {{ played }} de {{ list.minRounds }}.
-              </p>
-              <div class="mt-auto h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
-                <div
-                  class="h-full bg-accent"
-                  [style.width.%]="(100 * played) / list.minRounds"
-                ></div>
-              </div>
-            } @else {
-              <p class="text-4xl font-bold tabular-nums">Puesto {{ me.rank | chips }}</p>
-              <p class="tabular-nums">
-                @if (byChips()) {
-                  {{ me.stakedChips | chips }}
-                  {{ me.stakedChips | plural: 'ficha apostada' : 'fichas apostadas' }}
-                } @else {
-                  {{ ratio(me) }} de victorias, {{ me.wins | chips }} de {{ played | chips }}
-                  {{ played | plural: 'partida' : 'partidas' }}
-                }
-              </p>
-            }
-          } @else {
-            <p class="text-2xl font-bold">
-              Todavía no has jugado {{ filter.game ? 'a este juego ' : '' }}esta semana.
+        @if (list.me; as me) {
+          @let played = me.wins + me.losses;
+          @if (me.rank === null) {
+            @let missing = list.minRounds - played;
+            <p class="text-2xl font-bold tabular-nums lg:text-4xl">
+              {{ missing | plural: 'Te falta' : 'Te faltan' }} {{ missing }}
+              {{ missing | plural: 'partida' : 'partidas' }}
             </p>
-            <a
-              appButtonLink
-              class="mt-auto md:self-start"
-              [routerLink]="filter.game ? ['/games', filter.game] : '/library'"
-            >
-              {{ filter.game ? 'Jugar' : 'Elegir un juego' }}
-            </a>
+            <p class="tabular-nums">
+              para entrar en el ranking. Llevas {{ played }} de {{ list.minRounds }}.
+            </p>
+            <div class="mt-auto h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
+              <div class="h-full bg-accent" [style.width.%]="(100 * played) / list.minRounds"></div>
+            </div>
+          } @else {
+            <p class="text-4xl font-bold tabular-nums">Puesto {{ me.rank | chips }}</p>
+            <p class="tabular-nums">
+              @if (byChips()) {
+                {{ me.stakedChips | chips }}
+                {{ me.stakedChips | plural: 'ficha apostada' : 'fichas apostadas' }}
+              } @else {
+                {{ ratio(me) }} de victorias, {{ me.wins | chips }} de {{ played | chips }}
+                {{ played | plural: 'partida' : 'partidas' }}
+              }
+            </p>
           }
+        } @else {
+          <p class="text-2xl font-bold">
+            Todavía no has jugado {{ game ? 'a este juego ' : '' }}esta semana.
+          </p>
+          <a
+            appButtonLink
+            class="mt-auto md:self-start"
+            [routerLink]="game ? ['/games', game] : '/library'"
+          >
+            {{ game ? 'Jugar' : 'Elegir un juego' }}
+          </a>
         }
       </section>
-      <section aria-labelledby="rules" class="order-last flex flex-col gap-1 text-sm text-muted">
+      <section
+        aria-labelledby="rules"
+        class="order-last flex animate-appear flex-col gap-1 text-sm text-muted"
+      >
         <h2 id="rules" class="font-medium">Cómo se cuenta</h2>
         <p class="tabular-nums">
           @if (byChips()) {
             Todas las fichas apostadas esta semana, ganes o pierdas.
-          } @else if (board.hasValue()) {
-            @let least = board.value().minRounds;
+          } @else {
+            @let least = list.minRounds;
             Entran quienes llevan al menos {{ least }}
             {{ least | plural: 'partida ganada o perdida' : 'partidas ganadas o perdidas' }}
             esta semana. Los empates no cuentan.
@@ -109,15 +108,21 @@
         </p>
       </section>
     </div>
+  } @else if (!unknown() && !failed()) {
+    <div
+      aria-hidden="true"
+      class="min-h-40 animate-late rounded-xl border border-line bg-felt"
+    ></div>
   }
   <section
     aria-labelledby="standings"
     class="flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-surface p-4 md:p-6"
-    [class.lg:col-span-2]="!board.hasValue() && !board.isLoading()"
+    [class.lg:col-span-2]="unknown() || failed()"
+    [class]="view() || unknown() || failed() ? 'animate-appear' : 'animate-late'"
     [attr.aria-busy]="board.isLoading()"
   >
     <h2 id="standings" class="text-lg font-semibold">{{ name() }}</h2>
-    @if (!filter.game) {
+    @if (!shown().game) {
       <app-tab-list
         label="Orden"
         panel="standings-panel"
@@ -128,12 +133,12 @@
     }
     <div
       id="standings-panel"
-      [attr.role]="filter.game ? null : 'tabpanel'"
-      [attr.aria-labelledby]="filter.game ? null : 'standings-panel-' + filter.by"
+      [attr.role]="shown().game ? null : 'tabpanel'"
+      [attr.aria-labelledby]="shown().game ? null : 'standings-panel-' + filter.by"
     >
-      @if (board.hasValue()) {
+      @if (view(); as view) {
         <ol class="flex flex-col">
-          @for (entry of board.value().entries; track entry.rank) {
+          @for (entry of view.board.entries; track entry.rank) {
             <li
               class="flex items-center gap-3 rounded-lg px-2 py-2"
               [class.bg-content/5]="entry.me"
@@ -195,12 +200,17 @@
         >
           Puede que el enlace esté mal o que ya no lo tengamos.
         </app-state-message>
-      } @else if (board.isLoading()) {
-        <app-row-placeholders />
-      } @else {
-        <app-state-message action="Reintentar" [icon]="icons.cloudOff" (acted)="reload()">
+      } @else if (failed()) {
+        <app-state-message
+          action="Reintentar"
+          [icon]="icons.cloudOff"
+          [pending]="board.isLoading()"
+          (acted)="reload()"
+        >
           No se pudo cargar el ranking.
         </app-state-message>
+      } @else {
+        <app-row-placeholders />
       }
     </div>
   </section>

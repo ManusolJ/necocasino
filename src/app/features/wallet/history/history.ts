@@ -93,9 +93,15 @@ export class History {
 
   protected readonly latest = this.ledger.latest(this.group);
 
-  private readonly firstPage = computed(() =>
-    this.latest.hasValue() ? this.latest.value() : null,
-  );
+  protected readonly failed = linkedSignal<boolean | null, boolean>({
+    source: () => (this.latest.isLoading() ? null : this.latest.error() !== undefined),
+    computation: (failed, previous) => failed ?? previous?.value ?? false,
+  });
+
+  protected readonly firstPage = linkedSignal<HistoryPage | null, HistoryPage | null>({
+    source: () => (this.latest.hasValue() ? this.latest.value() : null),
+    computation: (page, previous) => page ?? (this.failed() ? null : (previous?.value ?? null)),
+  });
 
   private readonly pages = linkedSignal<HistoryPage[]>(() => {
     const first = this.firstPage();
@@ -154,10 +160,11 @@ export class History {
   }
 
   protected loadMore(before: number): void {
+    const group = this.group();
     const first = this.firstPage();
     const shown = this.entries().length;
 
-    if (this.loadingMore()) {
+    if (this.loadingMore() || !this.latest.hasValue()) {
       return;
     }
 
@@ -165,11 +172,11 @@ export class History {
     this.loadMoreFailed.set(false);
 
     this.ledger
-      .older(this.group(), before)
+      .older(group, before)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {
-          if (first === this.firstPage()) {
+          if (group === this.group() && first === this.firstPage()) {
             this.pages.update((pages) => [...pages, page]);
             this.loadingMore.set(false);
             afterNextRender(() => this.rows()[shown]?.nativeElement.focus(), {
@@ -178,7 +185,7 @@ export class History {
           }
         },
         error: () => {
-          if (first === this.firstPage()) {
+          if (group === this.group() && first === this.firstPage()) {
             this.loadMoreFailed.set(true);
             this.loadingMore.set(false);
           }
