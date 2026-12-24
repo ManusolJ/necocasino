@@ -9,6 +9,7 @@ import {
   lucideMoon,
   lucideLogOut,
   lucideChevronDown,
+  lucideSlidersHorizontal,
 } from '@ng-icons/lucide';
 
 import { ThemeStore } from '@core/services/theme-store';
@@ -34,6 +35,7 @@ export class UserMenu {
     moon: lucideMoon,
     logOut: lucideLogOut,
     chevronDown: lucideChevronDown,
+    sliders: lucideSlidersHorizontal,
   };
 
   protected readonly me = this.sessionStore.me;

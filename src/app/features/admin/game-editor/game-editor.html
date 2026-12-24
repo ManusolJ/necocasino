@@ -1,0 +1,159 @@
+<div class="flex flex-col gap-1">
+  <a
+    routerLink="/admin"
+    class="flex h-10 items-center gap-1 self-start text-sm font-medium text-accent hover:underline"
+  >
+    <ng-icon [svg]="icons.arrowLeft" size="16" />
+    Todos los juegos
+  </a>
+  <h1 class="text-2xl font-semibold tracking-wide">
+    {{ missing() ? 'Añadir ' + kind() : (game()?.name ?? 'Editar juego') }}
+  </h1>
+</div>
+@if (game() || missing()) {
+  <form
+    aria-label="Datos del juego"
+    class="flex flex-col gap-6 rounded-xl border border-line bg-surface p-4 md:p-6"
+    [formRoot]="form"
+  >
+    <app-text-field label="Nombre" [field]="form.name" />
+    <app-text-field label="Frase de la tarjeta" [field]="form.shortDescription" />
+    <app-text-field label="Cómo se juega" [multiline]="true" [field]="form.description" />
+    <div class="flex flex-col gap-6 md:flex-row md:gap-3">
+      <label class="flex flex-1 flex-col gap-1">
+        <span class="text-sm font-medium">Tipo</span>
+        <span class="relative flex h-10 items-center rounded-lg border border-muted bg-bg">
+          <select
+            class="h-full w-full appearance-none rounded-lg bg-transparent pr-11 pl-4"
+            [formField]="form.type"
+          >
+            @for (option of types; track option.value) {
+              <option [value]="option.value">{{ option.name }}</option>
+            }
+          </select>
+          <ng-icon
+            [svg]="icons.chevronDown"
+            size="20"
+            class="pointer-events-none absolute right-4 text-muted"
+          />
+        </span>
+      </label>
+      <label class="flex flex-1 flex-col gap-1">
+        <span class="text-sm font-medium">Riesgo</span>
+        <span class="relative flex h-10 items-center rounded-lg border border-muted bg-bg">
+          <select
+            class="h-full w-full appearance-none rounded-lg bg-transparent pr-11 pl-4"
+            [formField]="form.risk"
+          >
+            @for (option of risks; track option.value) {
+              <option [value]="option.value">{{ option.name }}</option>
+            }
+          </select>
+          <ng-icon
+            [svg]="icons.chevronDown"
+            size="20"
+            class="pointer-events-none absolute right-4 text-muted"
+          />
+        </span>
+      </label>
+    </div>
+    <div class="flex gap-3">
+      <app-text-field label="Entrada mínima" [numeric]="true" [field]="form.minEntryChips" />
+      <app-text-field label="Entrada máxima" [numeric]="true" [field]="form.maxEntryChips" />
+    </div>
+    <div class="flex gap-3">
+      <app-text-field label="Jugadores, mínimo" [numeric]="true" [field]="form.minPlayers" />
+      <app-text-field label="Jugadores, máximo" [numeric]="true" [field]="form.maxPlayers" />
+    </div>
+    <div class="flex flex-col gap-3">
+      <button
+        type="button"
+        role="switch"
+        class="group flex min-h-10 items-center gap-3 text-left aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+        [attr.aria-checked]="form.featured().value()"
+        [attr.aria-disabled]="sending() || null"
+        (click)="toggle(form.featured)"
+      >
+        <span
+          class="flex h-6 w-11 shrink-0 items-center rounded-full border border-muted p-0.5 transition-colors duration-150 group-aria-checked:justify-end group-aria-checked:border-accent group-aria-checked:bg-accent"
+        >
+          <span class="size-4.5 rounded-full bg-muted group-aria-checked:bg-bg"></span>
+        </span>
+        <span>
+          Destacado
+          <span class="block text-sm text-muted">Sale entre los juegos destacados de Inicio.</span>
+        </span>
+      </button>
+      <button
+        type="button"
+        role="switch"
+        class="group flex min-h-10 items-center gap-3 text-left aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+        [attr.aria-checked]="form.hidden().value()"
+        [attr.aria-disabled]="sending() || null"
+        (click)="toggle(form.hidden)"
+      >
+        <span
+          class="flex h-6 w-11 shrink-0 items-center rounded-full border border-muted p-0.5 transition-colors duration-150 group-aria-checked:justify-end group-aria-checked:border-accent group-aria-checked:bg-accent"
+        >
+          <span class="size-4.5 rounded-full bg-muted group-aria-checked:bg-bg"></span>
+        </span>
+        <span>
+          Oculto
+          <span class="block text-sm text-muted"
+            >Los jugadores no lo ven. Tú puedes abrirlo y probarlo.</span
+          >
+        </span>
+      </button>
+    </div>
+    <div #outcome class="flex scroll-mb-20 flex-col gap-3 lg:scroll-mb-6">
+      @if (failure(); as message) {
+        <app-alert>{{ message }}</app-alert>
+      }
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <button
+          type="submit"
+          class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-accent px-4 font-medium text-bg active:translate-y-px enabled:hover:bg-accent/90 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          [attr.aria-busy]="sending()"
+          [attr.aria-disabled]="sending() || null"
+        >
+          {{ sending() ? 'Guardando...' : 'Guardar' }}
+        </button>
+        <p class="text-sm text-success" aria-live="polite">{{ receipt() }}</p>
+        @if (game() && !form().dirty()) {
+          <a
+            class="flex h-10 items-center gap-1 self-start text-sm font-medium text-accent hover:underline lg:ml-auto"
+            [routerLink]="['/games', kind()]"
+          >
+            Abrir el juego
+            <ng-icon [svg]="icons.arrowRight" size="16" />
+          </a>
+        }
+      </div>
+    </div>
+  </form>
+} @else if (games.hasValue()) {
+  <app-state-message
+    heading="Este juego no existe"
+    action="Ver todos los juegos"
+    class="rounded-xl border border-line bg-surface"
+    [icon]="icons.searchX"
+    (acted)="goToList()"
+  >
+    Sus reglas tienen que estar en la API antes de añadirlo.
+  </app-state-message>
+} @else if (games.isLoading()) {
+  <app-state-message class="rounded-xl border border-line bg-surface">
+    Cargando el juego...
+  </app-state-message>
+} @else {
+  <app-state-message
+    [action]="refused() ? undefined : 'Reintentar'"
+    class="rounded-xl border border-line bg-surface"
+    [icon]="icons.cloudOff"
+    (acted)="games.reload()"
+  >
+    {{
+      refused() ? 'Ya no tienes permiso para administrar el casino.' : 'No se pudo cargar el juego.'
+    }}
+  </app-state-message>
+}

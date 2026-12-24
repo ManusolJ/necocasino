@@ -18,8 +18,8 @@ import type { ExchangeKind } from '@models/exchange-kind';
 
 import { API_ERROR_MESSAGES } from '@constants/api-error-messages';
 
-import { parsePoints } from '@utils/parse-points';
 import { formatChips } from '@utils/format-chips';
+import { parseWholeNumber } from '@utils/parse-whole-number';
 
 import { ChipsPipe } from '@shared/pipes/chips-pipe';
 import { PluralPipe } from '@shared/pipes/plural-pipe';
@@ -60,7 +60,7 @@ export class ExchangeCard {
     },
   });
 
-  private readonly points = computed(() => parsePoints(this.model().points));
+  private readonly points = computed(() => parseWholeNumber(this.model().points));
 
   protected readonly form = form(
     this.model,

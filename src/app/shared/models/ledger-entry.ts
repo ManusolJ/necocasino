@@ -7,5 +7,6 @@ export interface LedgerEntry {
   pointsDelta: number;
   roundId: number | null;
   game: string | null;
+  gameName: string | null;
   createdAt: string;
 }

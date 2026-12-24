@@ -1,0 +1,80 @@
+<div class="flex flex-col gap-1">
+  <h1 class="text-2xl font-semibold tracking-wide">Administrar juegos</h1>
+  <p class="text-muted">Un juego nuevo aparece aquí cuando sus reglas ya están en la API.</p>
+</div>
+@if (games.hasValue()) {
+  @let list = games.value();
+  @if (list.missing.length > 0) {
+    <section
+      aria-labelledby="missing"
+      class="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 md:p-6"
+    >
+      <h2 id="missing" class="text-lg font-semibold">Por añadir</h2>
+      <ul class="divide-y divide-line">
+        @for (kind of list.missing; track kind) {
+          <li class="flex items-center justify-between gap-3 py-3">
+            <p class="min-w-0 truncate">{{ kind }}</p>
+            <a
+              [routerLink]="['/admin/games', kind]"
+              [attr.aria-label]="'Añadir ' + kind"
+              class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-4 font-medium transition-colors duration-150 hover:bg-content/5"
+            >
+              <ng-icon [svg]="icons.plus" size="20" />
+              Añadir
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  <section
+    aria-labelledby="added"
+    class="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 md:p-6"
+  >
+    <h2 id="added" class="text-lg font-semibold">En el casino</h2>
+    <ul class="divide-y divide-line">
+      @for (game of list.games; track game.kind) {
+        <li class="flex items-center justify-between gap-3 py-3">
+          <div class="min-w-0">
+            <p class="truncate">{{ game.name }}</p>
+            <p class="truncate text-sm text-muted">
+              {{ game.kind }} - {{ game.hidden ? 'Oculto' : 'Visible' }}
+              @if (game.featured) {
+                - Destacado
+              }
+            </p>
+          </div>
+          <a
+            [routerLink]="['/admin/games', game.kind]"
+            [attr.aria-label]="'Editar ' + game.name"
+            class="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-4 font-medium transition-colors duration-150 hover:bg-content/5"
+          >
+            <ng-icon [svg]="icons.pencil" size="20" />
+            Editar
+          </a>
+        </li>
+      } @empty {
+        <li>
+          <app-state-message [icon]="icons.inbox">Todavía no hay juegos.</app-state-message>
+        </li>
+      }
+    </ul>
+  </section>
+} @else if (games.isLoading()) {
+  <app-state-message class="rounded-xl border border-line bg-surface">
+    Cargando juegos...
+  </app-state-message>
+} @else {
+  <app-state-message
+    [action]="refused() ? undefined : 'Reintentar'"
+    class="rounded-xl border border-line bg-surface"
+    [icon]="icons.cloudOff"
+    (acted)="games.reload()"
+  >
+    {{
+      refused()
+        ? 'Ya no tienes permiso para administrar el casino.'
+        : 'No se pudieron cargar los juegos.'
+    }}
+  </app-state-message>
+}

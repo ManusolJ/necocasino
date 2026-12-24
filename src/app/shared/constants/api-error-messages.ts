@@ -12,5 +12,7 @@ export const API_ERROR_MESSAGES: ReadonlyMap<string, string> = new Map([
   ['round_out_of_sync', 'La partida ha avanzado en otra pestaña.'],
   ['round_settled', 'Esa partida ya ha terminado.'],
   ['action_not_allowed', 'Ahora no puedes hacer eso.'],
+  ['not_admin', 'Ya no tienes permiso para administrar el casino.'],
+  ['game_not_found', 'Este juego ya no está disponible.'],
   ['rate_limited', 'Vas demasiado rápido. Espera un momento y vuelve a intentarlo.'],
 ]);

@@ -4,4 +4,5 @@ import type { GuildSummary } from '@models/guild-summary';
 export interface Me {
   user: DiscordUser;
   guild: GuildSummary;
+  admin: boolean;
 }

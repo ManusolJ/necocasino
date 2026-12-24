@@ -22,7 +22,6 @@ import {
 } from '@angular/core';
 
 import { Ledger } from '@core/services/ledger';
-import { GameCatalog } from '@core/services/game-catalog';
 import { ExchangeStore } from '@core/services/exchange-store';
 
 import type { HistoryTab } from '@models/history-tab';
@@ -59,15 +58,6 @@ export class History {
   private readonly rows = viewChildren<ElementRef<HTMLLIElement>>('row');
 
   private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
-
-  private readonly games = inject(GameCatalog).list(() => ({}));
-
-  private readonly gameNames = computed(
-    () =>
-      new Map(
-        this.games.hasValue() ? this.games.value().games.map(({ kind, name }) => [kind, name]) : [],
-      ),
-  );
 
   protected readonly tabs: readonly HistoryTab[] = [
     {
@@ -135,10 +125,6 @@ export class History {
 
   protected reload(): void {
     this.stale.set(true);
-
-    if (!this.games.hasValue()) {
-      this.games.reload();
-    }
   }
 
   protected moveTab(event: Event, step: number): void {
@@ -192,7 +178,7 @@ export class History {
       return 'Cambio a puntos';
     }
 
-    return this.gameNames().get(entry.game ?? '') ?? 'Juego';
+    return entry.gameName ?? 'Juego';
   }
 
   protected detail(entry: LedgerEntry): string {

@@ -52,6 +52,16 @@
         Tema
         <span class="ml-auto text-sm text-muted">{{ isLight() ? 'Claro' : 'Oscuro' }}</span>
       </button>
+      @if (me()?.admin) {
+        <a
+          routerLink="/admin"
+          class="flex h-10 items-center gap-3 rounded-lg px-3 transition-colors duration-150 hover:bg-content/5"
+          (click)="close()"
+        >
+          <ng-icon [svg]="icons.sliders" size="20" />
+          Administrar juegos
+        </a>
+      }
       <a
         routerLink="/about"
         class="flex h-10 items-center gap-3 rounded-lg px-3 transition-colors duration-150 hover:bg-content/5"

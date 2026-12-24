@@ -27,9 +27,6 @@ describe('History', () => {
     page = fixture.nativeElement;
     document.body.append(page);
     fixture.detectChanges();
-    http
-      .expectOne((request) => request.url.endsWith('/api/games'))
-      .flush({ games: [{ kind: 'coin_toss', name: 'Cara o cruz' }] });
     await answer('', [9, 8], 8);
   });
 
@@ -43,6 +40,7 @@ describe('History', () => {
         pointsDelta: 0,
         roundId: id,
         game: 'coin_toss',
+        gameName: 'Cara o cruz',
         createdAt: '2026-12-23T18:05:00Z',
       })),
     };

@@ -1,5 +1,7 @@
 import type { Routes } from '@angular/router';
 
+import { adminGuard } from '@core/guards/admin-guard';
+
 export const LOBBY_ROUTES: Routes = [
   {
     path: '',
@@ -34,6 +36,19 @@ export const LOBBY_ROUTES: Routes = [
         path: 'about',
         title: 'Acerca de - Necocasino',
         loadComponent: () => import('@features/about/about').then((mod) => mod.About),
+      },
+      {
+        path: 'admin',
+        title: 'Administrar juegos - Necocasino',
+        canActivate: [adminGuard],
+        loadComponent: () => import('@features/admin/admin').then((mod) => mod.Admin),
+      },
+      {
+        path: 'admin/games/:kind',
+        title: 'Editar juego - Necocasino',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('@features/admin/game-editor/game-editor').then((mod) => mod.GameEditor),
       },
     ],
   },

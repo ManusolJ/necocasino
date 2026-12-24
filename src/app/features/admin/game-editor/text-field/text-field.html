@@ -1,0 +1,25 @@
+<label class="text-sm font-medium" [for]="fieldId()">{{ label() }}</label>
+@if (multiline()) {
+  <textarea
+    [id]="fieldId()"
+    rows="5"
+    class="w-full scroll-mt-24 rounded-lg border border-muted bg-bg px-4 aria-invalid:border-danger py-2"
+    [formField]="field()"
+    [attr.aria-invalid]="problem() ? true : null"
+    [attr.aria-describedby]="problem() ? problemId() : null"
+  ></textarea>
+} @else {
+  <input
+    [id]="fieldId()"
+    type="text"
+    [attr.inputmode]="numeric() ? 'numeric' : null"
+    autocomplete="off"
+    class="h-10 w-full scroll-mt-24 rounded-lg border border-muted bg-bg px-4 aria-invalid:border-danger"
+    [formField]="field()"
+    [attr.aria-invalid]="problem() ? true : null"
+    [attr.aria-describedby]="problem() ? problemId() : null"
+  />
+}
+@if (problem(); as message) {
+  <p class="text-sm text-danger" [id]="problemId()">{{ message }}</p>
+}
