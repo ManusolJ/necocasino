@@ -120,12 +120,12 @@ describe('Home', () => {
     expect(primary()).toBe('/games/coin');
   });
 
-  it('should lead to the wallet without chips or gift', async () => {
+  it('should lead to the farm without chips or gift', async () => {
     await answerWallet(0);
     await answerThreeGames();
 
     expect(headings()[0]).toBe('No te quedan fichas');
-    expect(primary()).toBe('/wallet');
+    expect(primary()).toBe('/farm');
   });
 
   it('should offer the game when the wallet cannot be read', async () => {
@@ -140,7 +140,7 @@ describe('Home', () => {
     expect(primary()).toBeUndefined();
 
     await answerWallet(0);
-    expect(primary()).toBe('/wallet');
+    expect(primary()).toBe('/farm');
   });
 
   it('should ask once to try again, keep the button meanwhile, and read only what failed', async () => {

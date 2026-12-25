@@ -1,0 +1,23 @@
+<p
+  class="bubble relative z-1 flex min-h-18 w-full items-center rounded-xl border border-line bg-surface px-4 py-3 md:order-last md:-ml-4 md:flex-1 md:text-lg"
+  aria-live="polite"
+>
+  {{ remark().line }}
+</p>
+<button
+  type="button"
+  class="ground flex w-full max-w-80 shrink-0 cursor-pointer justify-center overflow-hidden rounded-xl"
+  aria-label="Molestar a Neco-Arc"
+  (click)="poked.emit()"
+>
+  @for (shown of [remark()]; track shown) {
+    <span
+      class="sprite block shrink-0"
+      [style.--frames]="animation().frames"
+      [style.--time]="animation().frames / animation().fps + 's'"
+      [style.--times]="animation().loops ? 'infinite' : '1'"
+      [style.background-image]="'url(/farm/neco-' + shown.pose + '.png)'"
+      (animationend)="performed.emit()"
+    ></span>
+  }
+</button>

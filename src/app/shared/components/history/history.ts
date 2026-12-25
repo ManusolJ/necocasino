@@ -3,15 +3,6 @@ import type { ElementRef } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  lucideGift,
-  lucideDices,
-  lucideInbox,
-  lucideCloudOff,
-  lucideArrowUpRight,
-  lucideArrowDownLeft,
-  lucideSlidersHorizontal,
-} from '@ng-icons/lucide';
-import {
   input,
   inject,
   signal,
@@ -24,6 +15,16 @@ import {
   viewChildren,
   afterNextRender,
 } from '@angular/core';
+import {
+  lucideGift,
+  lucideDices,
+  lucideInbox,
+  lucideSprout,
+  lucideCloudOff,
+  lucideArrowUpRight,
+  lucideArrowDownLeft,
+  lucideSlidersHorizontal,
+} from '@ng-icons/lucide';
 
 import { Ledger } from '@core/services/ledger';
 import { ExchangeStore } from '@core/services/exchange-store';
@@ -45,6 +46,12 @@ import { Alert } from '@shared/components/alert/alert';
 import { TabList } from '@shared/components/tab-list/tab-list';
 import { StateMessage } from '@shared/components/state-message/state-message';
 import { RowPlaceholders } from '@shared/components/row-placeholders/row-placeholders';
+
+const FARM_TITLES: Partial<Record<LedgerKind, string>> = {
+  farm_sale: 'Venta a Neco-Arc',
+  farm_visit: 'Jornal de la granja',
+  farm_build: 'Obra en la granja',
+};
 
 const ROUND_LABELS: Partial<Record<LedgerKind, string>> = {
   round_charge: 'Apuesta',
@@ -88,6 +95,7 @@ export class History {
 
   protected readonly icons = {
     bet: lucideDices,
+    farm: lucideSprout,
     gift: lucideGift,
     buy: lucideArrowDownLeft,
     inbox: lucideInbox,
@@ -218,7 +226,7 @@ export class History {
       return 'Ajuste de un administrador';
     }
 
-    return entry.gameName ?? 'Juego';
+    return FARM_TITLES[entry.kind] ?? entry.gameName ?? 'Juego';
   }
 
   protected detail(entry: LedgerEntry): string {

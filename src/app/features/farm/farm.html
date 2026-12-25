@@ -1,0 +1,133 @@
+<h1 class="text-2xl font-semibold tracking-wide">La granja de Neco-Arc</h1>
+@if (farm(); as farm) {
+  <div class="flex animate-appear flex-col gap-4 rounded-xl border border-line bg-felt p-4 md:p-6">
+    <app-neco [remark]="remark()" (poked)="poke()" (performed)="calmDown()" />
+    <app-clock-in
+      role="region"
+      aria-labelledby="clock-in"
+      class="border-t border-line pt-4"
+      [visit]="farm.visit"
+      [busy]="busy()"
+      (clockedIn)="clockIn()"
+    />
+  </div>
+  <div class="flex animate-appear flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+    <div class="flex min-w-0 flex-col gap-6">
+      <section
+        aria-labelledby="field"
+        class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 md:p-6"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="field" class="text-lg font-semibold">El campo</h2>
+          @if (readyPlots().length > 0) {
+            <button
+              type="button"
+              class="inline-flex h-10 items-center rounded-lg bg-accent px-4 font-medium text-bg not-aria-disabled:hover:bg-accent/90 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              [attr.aria-disabled]="busy() || null"
+              (click)="harvestAll()"
+            >
+              Cosechar todo
+            </button>
+          } @else if (emptyPlots().length > 1) {
+            <button
+              type="button"
+              class="inline-flex h-10 items-center rounded-lg border border-line px-4 font-medium transition-colors duration-150 not-aria-disabled:hover:bg-content/5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              [attr.aria-disabled]="busy() || null"
+              (click)="plantAll()"
+            >
+              Plantar {{ names[seed()] }} en todo
+            </button>
+          }
+        </div>
+        <div role="group" aria-label="Qué plantar" class="grid grid-cols-5 gap-1.5 md:gap-2">
+          @for (crop of farm.crops; track crop.item) {
+            @let locked = farm.plots.length < crop.minPlots;
+            <button
+              type="button"
+              class="flex min-w-0 flex-col items-center gap-1 rounded-lg border px-1 py-2 text-xs transition-colors duration-150 not-aria-disabled:hover:bg-content/5 aria-disabled:cursor-not-allowed"
+              [class]="seed() === crop.item ? 'border-accent bg-content/5' : 'border-line'"
+              [attr.aria-pressed]="seed() === crop.item"
+              [attr.aria-disabled]="locked || null"
+              (click)="chooseSeed(crop)"
+            >
+              <img
+                [src]="'/farm/' + crop.item + '.png'"
+                alt=""
+                class="size-8 pixelated"
+                [class]="locked ? 'opacity-40 brightness-0' : ''"
+              />
+              <span class="max-w-full truncate font-medium">
+                {{ locked ? '???' : names[crop.item] }}
+              </span>
+              <span class="text-muted tabular-nums">
+                {{ locked ? crop.minPlots + ' parcelas' : crop.minutes / 60 + ' h' }}
+              </span>
+            </button>
+          }
+        </div>
+        <p class="text-sm text-muted">{{ notes[seed()] }}</p>
+        <ul class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          @for (plot of farm.plots; track plot.plot) {
+            <li>
+              <app-plot
+                [plot]="plot"
+                [seed]="seed()"
+                [now]="now()"
+                [busy]="busyPlots().has(plot.plot)"
+                (planted)="plant([plot.plot])"
+                (harvested)="harvest([plot.plot])"
+              />
+            </li>
+          }
+        </ul>
+      </section>
+      <app-works
+        role="region"
+        aria-labelledby="works"
+        class="rounded-xl border border-line bg-surface p-4 md:p-6"
+        [expansion]="farm.expansion"
+        [buildingEndsAt]="farm.buildingEndsAt"
+        [chips]="chips()"
+        [bricks]="bricks()"
+        [now]="now()"
+        [busy]="busy()"
+        (ordered)="build()"
+      />
+    </div>
+    <div class="flex min-w-0 flex-col gap-6">
+      <app-fridge
+        role="region"
+        aria-labelledby="fridge"
+        class="rounded-xl border border-line bg-surface p-4 md:p-6"
+        [items]="farm.items"
+        [market]="farm.market"
+        [busy]="busy()"
+        (sold)="sell($event)"
+      />
+      <app-lab
+        role="region"
+        aria-labelledby="lab"
+        class="rounded-xl border border-line bg-surface p-4 md:p-6"
+        [recipes]="farm.recipes"
+        [items]="farm.items"
+        [busy]="busy()"
+        (mixed)="mix($event)"
+      />
+    </div>
+  </div>
+} @else if (loading()) {
+  <div class="flex animate-late flex-col gap-6">
+    <p class="sr-only">Cargando la granja...</p>
+    <div aria-hidden="true" class="h-80 rounded-xl border border-line bg-felt"></div>
+    <div aria-hidden="true" class="h-96 rounded-xl border border-line bg-surface"></div>
+  </div>
+} @else {
+  <app-state-message
+    action="Reintentar"
+    class="rounded-xl border border-line bg-surface"
+    [icon]="icons.cloudOff"
+    (acted)="reload()"
+  >
+    No se pudo cargar la granja. Neco-Arc jura que no ha tocado nada.
+  </app-state-message>
+}

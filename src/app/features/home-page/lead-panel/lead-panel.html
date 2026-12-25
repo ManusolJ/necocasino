@@ -37,9 +37,17 @@
     <div class="flex min-w-0 flex-col gap-4">
       <div class="flex flex-col gap-2">
         <h2 id="lead" class="text-2xl font-bold lg:text-4xl">No te quedan fichas</h2>
-        <p>Mira en tu cartera cómo conseguir más.</p>
+        <p>Neco-Arc paga por cultivarle Pepsi. También puedes mirar en tu cartera.</p>
       </div>
-      <a appButtonLink size="lg" routerLink="/wallet" class="md:self-start">Ir a Cartera</a>
+      <div class="flex flex-col gap-2 md:flex-row">
+        <a appButtonLink size="lg" routerLink="/farm" class="md:shrink-0">Ir a la granja</a>
+        <a
+          class="flex min-h-12 items-center justify-center rounded-lg px-4 text-center font-medium transition-colors duration-150 hover:bg-content/5"
+          routerLink="/wallet"
+        >
+          Ir a Cartera
+        </a>
+      </div>
     </div>
     <div class="hidden shrink-0 md:block"><app-coin size="136" /></div>
   </section>

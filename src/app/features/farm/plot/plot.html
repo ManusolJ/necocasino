@@ -1,0 +1,37 @@
+@let crop = plot().crop;
+<button
+  type="button"
+  class="group relative flex aspect-square w-full flex-col items-center justify-center overflow-hidden rounded-lg border-2 pixelated"
+  style="background: url(/farm/soil.png) 0 0 / 64px"
+  [class]="ready() ? 'cursor-pointer border-accent' : 'border-black/40'"
+  [attr.aria-label]="label()"
+  [attr.aria-disabled]="busy() || (crop !== null && !ready()) || null"
+  (click)="press()"
+>
+  @if (crop) {
+    @if (ready()) {
+      <img
+        [src]="'/farm/' + crop + '.png'"
+        alt=""
+        class="w-3/5 pixelated motion-safe:animate-bounce"
+      />
+    } @else {
+      <span class="relative flex w-3/5 flex-1 items-center justify-center">
+        <img src="/farm/sprout.png" alt="" class="w-full pixelated" />
+        @if (grown() >= 0.5) {
+          <img [src]="'/farm/' + crop + '.png'" alt="" class="absolute top-1/8 w-1/2 pixelated" />
+        }
+      </span>
+      <span class="w-full bg-black/60 px-1 py-0.5 text-center text-xs text-white tabular-nums">
+        {{ wait() }}
+      </span>
+      <span class="absolute bottom-0 left-0 h-0.5 bg-accent" [style.width.%]="grown() * 100"></span>
+    }
+  } @else {
+    <img
+      [src]="'/farm/' + seed() + '.png'"
+      alt=""
+      class="w-2/5 opacity-30 pixelated transition-opacity duration-150 group-hover:opacity-80"
+    />
+  }
+</button>

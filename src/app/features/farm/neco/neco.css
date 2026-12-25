@@ -1,0 +1,48 @@
+.sprite {
+  width: 320px;
+  height: 168px;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-size: calc(320px * var(--frames)) 168px;
+  animation: play var(--time) steps(var(--frames)) var(--times);
+}
+
+.ground {
+  image-rendering: pixelated;
+  background: url(/farm/soil.png) bottom / 64px 16px repeat-x;
+}
+
+/* The tail points down at her on a phone, and left when she stands beside it. */
+.bubble::after {
+  position: absolute;
+  bottom: -8px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  content: '';
+  background: inherit;
+  border-color: var(--color-line);
+  border-style: solid;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+
+@media (width >= 48rem) {
+  .bubble::after {
+    bottom: calc(50% - 7px);
+    left: -8px;
+    border-width: 0 0 1px 1px;
+  }
+}
+
+@keyframes play {
+  to {
+    background-position-x: calc(-320px * var(--frames));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sprite {
+    animation: none;
+  }
+}

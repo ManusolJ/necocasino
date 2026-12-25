@@ -1,0 +1,48 @@
+<h2 id="lab" class="text-lg font-semibold">El laboratorio</h2>
+<p class="text-sm text-muted">
+  Todo mezclado vale más que por separado. Es química, o algo parecido.
+</p>
+<ul class="divide-y divide-line">
+  @for (recipe of recipes(); track recipe.item) {
+    @let most = mixable(recipe);
+    <li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+      <img [src]="'/farm/' + recipe.item + '.png'" alt="" class="size-10 shrink-0 pixelated" />
+      <div class="min-w-0 flex-1 basis-32">
+        <p class="font-medium">{{ names[recipe.item] }}</p>
+        <ul class="flex flex-wrap gap-x-3 text-sm text-muted">
+          @for (ingredient of recipe.ingredients; track ingredient) {
+            <li class="flex items-center gap-1" [class.opacity-50]="amountOf(ingredient) === 0">
+              <img [src]="'/farm/' + ingredient + '.png'" alt="" class="size-4 pixelated" />
+              {{ names[ingredient] }}
+              @if (amountOf(ingredient) === 0) {
+                <span class="sr-only">(no tienes)</span>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+      <div class="ml-auto flex shrink-0 gap-2">
+        <button
+          type="button"
+          class="inline-flex h-10 items-center rounded-lg border border-line px-3 text-sm font-medium transition-colors duration-150 not-aria-disabled:hover:bg-content/5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          [attr.aria-disabled]="busy() || most < 1 || null"
+          [attr.aria-label]="'Mezclar ' + names[recipe.item]"
+          (click)="mix(recipe, 1)"
+        >
+          Mezclar
+        </button>
+        @if (most > 1) {
+          <button
+            type="button"
+            class="inline-flex h-10 items-center rounded-lg px-3 text-sm font-medium tabular-nums transition-colors duration-150 not-aria-disabled:hover:bg-content/5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            [attr.aria-disabled]="busy() || null"
+            [attr.aria-label]="'Mezclar ' + most + ' de ' + names[recipe.item]"
+            (click)="mix(recipe, most)"
+          >
+            x{{ most }}
+          </button>
+        }
+      </div>
+    </li>
+  }
+</ul>

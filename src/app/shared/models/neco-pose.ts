@@ -1,0 +1,16 @@
+export type NecoPose =
+  | 'idle'
+  | 'sleep'
+  | 'impatient'
+  | 'shrug'
+  | 'phone'
+  | 'dance'
+  | 'laugh'
+  | 'cheer'
+  | 'wave'
+  | 'shock'
+  | 'glare'
+  | 'break-apart'
+  | 'hospital'
+  | 'cat'
+  | 'crab';

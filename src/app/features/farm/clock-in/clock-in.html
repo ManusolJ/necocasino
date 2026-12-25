@@ -1,0 +1,31 @@
+<div class="flex min-w-0 flex-1 flex-col gap-2">
+  <h2 id="clock-in" class="font-semibold">El jornal</h2>
+  <ol class="flex flex-wrap gap-1 md:gap-1.5" aria-label="Lo que se cobra cada día de la racha">
+    @for (chips of visit().chips; track $index) {
+      <li
+        class="flex h-8 min-w-10 items-center justify-center rounded-md border px-1.5 text-sm tabular-nums"
+        [class]="
+          $index < paidDays()
+            ? 'border-accent bg-accent text-bg'
+            : $index === visit().streak - 1
+              ? 'border-accent'
+              : 'border-line text-muted'
+        "
+        [attr.aria-current]="$index === visit().streak - 1 ? 'step' : null"
+      >
+        {{ chips }}
+      </li>
+    }
+  </ol>
+  <p class="text-sm text-muted">
+    Cada día, más fichas y un ladrillo. Si faltas, la racha baja, pero no se pierde.
+  </p>
+</div>
+<button
+  type="button"
+  class="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-accent px-6 font-medium text-bg not-aria-disabled:hover:bg-accent/90 not-aria-disabled:active:translate-y-px aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+  [attr.aria-disabled]="busy() || !visit().available || null"
+  (click)="press()"
+>
+  {{ visit().available ? 'Fichar' : 'Ya has fichado' }}
+</button>

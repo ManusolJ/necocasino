@@ -1,0 +1,38 @@
+<h2 id="works" class="text-lg font-semibold">Parcela nueva</h2>
+@if (expansion(); as next) {
+  @if (buildingEndsAt()) {
+    <p>«Podría construirla ahora mismo, pero no tengo ganas. Así que tienes que esperar».</p>
+    <p class="flex items-center gap-3 text-2xl font-bold tabular-nums">
+      <img src="/farm/brick.png" alt="" class="size-10 pixelated" />
+      {{ wait() }}
+    </p>
+    <div aria-hidden="true" class="h-2 overflow-hidden rounded-full bg-content/10">
+      <div class="h-full bg-accent" [style.width.%]="progress() * 100"></div>
+    </div>
+  } @else {
+    <p class="text-sm text-muted">
+      Neco-Arc la construye en cuanto le apetezca: dentro de {{ next.hours }}
+      {{ next.hours | plural: 'hora' : 'horas' }}.
+    </p>
+    <ul class="flex flex-wrap gap-x-6 gap-y-2 tabular-nums">
+      <li class="flex items-center gap-2" [class.text-danger]="chips() < next.chips">
+        <app-coin />
+        {{ next.chips | chips }} fichas
+      </li>
+      <li class="flex items-center gap-2" [class.text-danger]="bricks() < next.bricks">
+        <img src="/farm/brick.png" alt="" class="size-5 pixelated" />
+        {{ bricks() }}/{{ next.bricks }} ladrillos
+      </li>
+    </ul>
+    <button
+      type="button"
+      class="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 font-medium text-bg not-aria-disabled:hover:bg-accent/90 not-aria-disabled:active:translate-y-px aria-disabled:cursor-not-allowed aria-disabled:opacity-50 lg:self-start"
+      [attr.aria-disabled]="busy() || !affordable() || null"
+      (click)="order()"
+    >
+      Encargar la obra
+    </button>
+  }
+} @else {
+  <p>No queda más tierra. Eres terrateniente. Neco-Arc dice que es comunismo, pero al revés.</p>
+}

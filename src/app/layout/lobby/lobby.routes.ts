@@ -29,6 +29,11 @@ export const LOBBY_ROUTES: Routes = [
         loadComponent: () => import('@features/game/game').then((mod) => mod.Game),
       },
       {
+        path: 'farm',
+        title: 'La granja - Necocasino',
+        loadComponent: () => import('@features/farm/farm').then((mod) => mod.Farm),
+      },
+      {
         path: 'leaderboard',
         title: 'Ranking - Necocasino',
         loadComponent: () =>

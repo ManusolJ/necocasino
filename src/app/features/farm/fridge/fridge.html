@@ -1,0 +1,53 @@
+<h2 id="fridge" class="text-lg font-semibold">La nevera</h2>
+<p class="text-sm text-muted tabular-nums">
+  @if (market().remainingChips > 0) {
+    Hoy Neco-Arc todavía puede pagarte {{ market().remainingChips | chips }} de
+    {{ market().limitChips | chips }} fichas.
+  } @else {
+    Neco-Arc se ha quedado sin presupuesto. Vuelve a comprar a las {{ resetTime() }}.
+  }
+</p>
+@if (stocked().length > 0) {
+  <ul class="divide-y divide-line">
+    @for (stock of stocked(); track stock.item) {
+      @let affordable = sellable(stock);
+      <li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+        <img [src]="'/farm/' + stock.item + '.png'" alt="" class="size-10 shrink-0 pixelated" />
+        <div class="min-w-0 flex-1 basis-32">
+          <p class="font-medium">
+            {{ names[stock.item] }}
+            <span class="text-muted tabular-nums">x{{ stock.amount }}</span>
+          </p>
+          <p class="text-sm text-muted">{{ notes[stock.item] }}</p>
+        </div>
+        <div class="ml-auto flex shrink-0 gap-2">
+          <button
+            type="button"
+            class="inline-flex h-10 items-center gap-1 rounded-lg border border-line px-3 text-sm font-medium tabular-nums transition-colors duration-150 not-aria-disabled:hover:bg-content/5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            [attr.aria-disabled]="busy() || affordable < 1 || null"
+            [attr.aria-label]="
+              'Vender 1 de ' + names[stock.item] + ' por ' + stock.chips + ' fichas'
+            "
+            (click)="sell(stock, 1)"
+          >
+            <app-coin size="16" />
+            {{ stock.chips | chips }}
+          </button>
+          @if (stock.amount > 1) {
+            <button
+              type="button"
+              class="inline-flex h-10 items-center rounded-lg px-3 text-sm font-medium transition-colors duration-150 not-aria-disabled:hover:bg-content/5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              [attr.aria-disabled]="busy() || affordable < 1 || null"
+              [attr.aria-label]="'Vender ' + affordable + ' de ' + names[stock.item]"
+              (click)="sell(stock, affordable)"
+            >
+              Vender {{ affordable === stock.amount ? 'todo' : affordable }}
+            </button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="py-3">Está vacía. Solo queda medio limón, y es de Neco-Arc.</p>
+}

@@ -52,6 +52,10 @@
   --color-surface: #ffffff;
 }
 
+@utility pixelated {
+  image-rendering: pixelated;
+}
+
 @layer base {
   :root {
     color-scheme: dark;
